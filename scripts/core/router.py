@@ -2,15 +2,28 @@
 
 def route_apis(match: dict) -> list[str]:
     """
-    Decide which APIs to use based on GBIF backbone classification.
-    Returns a list of logical API keys (strings) that the rest of the
-    pipeline can interpret (synonyms, occurrences, traits, etc.).
+    Determine the appropriate domain-specific APIs to query based on a taxon's lineage.
+
+    This function acts as the central intelligence of the pipeline. It inspects a 
+    taxonomic record (resolved via the GBIF backbone) and uses a series of rules 
+    based on Kingdom, Phylum, Class, and specific keywords to generate a targeted 
+    list of databases. This prevents the application from wasting time querying 
+    plant databases for a fungal species.
+
+    Args:
+        match (dict): A taxonomic match dictionary, typically retrieved from the 
+            GBIF species match API. Expected keys include 'kingdom', 'phylum', 
+            'class', 'order', and 'scientificName'. Missing keys are safely handled.
+
+    Returns:
+        list[str]: An ordered, deduplicated list of logical API keys (e.g., 
+            ["gbif", "index_fungorum", "lichen_portal", "idigbio"]).
     """
 
     kingdom = (match.get("kingdom") or "").lower()
     phylum = (match.get("phylum") or "").lower()
     class_ = (match.get("class") or "").lower()
-    order = (match.get("order") or "").lower()
+    # order = (match.get("order") or "").lower() # currently not being used
     sci_name = (match.get("scientificName") or "").lower()
 
     apis: list[str] = []
@@ -115,12 +128,34 @@ def route_apis(match: dict) -> list[str]:
 
 class TaxonRouter:
     """
-    Thin wrapper around GBIF backbone + route_apis().
+    A high-level router that coordinates taxonomic name resolution and API selection.
+
+    This class serves as a bridge. It takes a raw string input from the user, uses 
+    the GBIF client to resolve it into a structured taxonomic dictionary, and then 
+    passes that data into the routing logic to determine which APIs are relevant.
     """
 
     def __init__(self, gbif_client):
+        """
+        Initialize the TaxonRouter.
+
+        Args:
+            gbif_client (GBIFAPI): An initialized GBIF client instance. This is 
+                required because the router relies on the GBIF backbone to identify 
+                the higher-level taxonomy (Kingdom, Phylum) of a string name.
+        """
         self.gbif = gbif_client
 
     def route(self, name: str) -> list[str]:
+        """
+        Resolve a scientific name and return the appropriate routing keys.
+
+        Args:
+            name (str): The scientific name to route (e.g., "Taraxacum officinale").
+
+        Returns:
+            list[str]: An ordered list of API string keys mapping to the databases 
+                that contain relevant data for this taxon.
+        """
         match = self.gbif.search(name)
         return route_apis(match)
