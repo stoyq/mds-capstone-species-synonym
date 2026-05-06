@@ -1,0 +1,74 @@
+[
+  {
+    "name": "Acarospora fuscata",
+    "source": "GBIF",
+    "confidence": 1.0,
+    "provenance": {
+      "api": "GBIF",
+      "raw": {
+        "canonicalName": "Acarospora fuscata"
+      },
+      "timestamp": "2026-05-06T08:15:13.717730"
+    }
+  },
+  {
+    "name": "Acarospora cartilaginea",
+    "source": "GBIF",
+    "confidence": 0.9,
+    "provenance": {
+      "api": "GBIF",
+      "raw": {
+        "canonicalName": "Acarospora cartilaginea"
+      },
+      "timestamp": "2026-05-06T08:15:13.717754"
+    }
+  },
+  {
+    "name": "Acarospora nigrocastanea",
+    "source": "GBIF",
+    "confidence": 0.9,
+    "provenance": {
+      "api": "GBIF",
+      "raw": {
+        "canonicalName": "Acarospora nigrocastanea"
+      },
+      "timestamp": "2026-05-06T08:15:13.717760"
+    }
+  },
+  {
+    "name": "Lecanora fuscata",
+    "source": "GBIF",
+    "confidence": 0.9,
+    "provenance": {
+      "api": "GBIF",
+      "raw": {
+        "canonicalName": "Lecanora fuscata"
+      },
+      "timestamp": "2026-05-06T08:15:13.717766"
+    }
+  },
+  {
+    "name": "Lichen fuscatus",
+    "source": "GBIF",
+    "confidence": 0.9,
+    "provenance": {
+      "api": "GBIF",
+      "raw": {
+        "canonicalName": "Lichen fuscatus"
+      },
+      "timestamp": "2026-05-06T08:15:13.717776"
+    }
+  },
+  {
+    "name": "Parmelia fuscata",
+    "source": "GBIF",
+    "confidence": 0.9,
+    "provenance": {
+      "api": "GBIF",
+      "raw": {
+        "canonicalName": "Parmelia fuscata"
+      },
+      "timestamp": "2026-05-06T08:15:13.717780"
+    }
+  }
+]
