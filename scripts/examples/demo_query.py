@@ -1,9 +1,9 @@
 import json
-from scripts.APIs.planned_scripts.gbif import GBIFAPI
-from scripts.APIs.planned_scripts.symbiota import SymbiotaAPI
-from scripts.APIs.planned_scripts.tropicos import TropicosAPI
-from scripts.APIs.planned_scripts.index_fungorum import IndexFungorumAPI
-from scripts.APIs.planned_scripts.col import COLAPI
+from scripts.apis_pipe.gbif import GBIFAPI
+from scripts.apis_pipe.symbiota import SymbiotaAPI
+from scripts.apis_pipe.tropicos import TropicosAPI
+from scripts.apis_pipe.index_fungorum import IndexFungorumAPI
+from scripts.apis_pipe.col import COLAPI
 
 from scripts.core.synonyms import SynonymEngine
 from scripts.core.aggregator import SpeciesAggregator
