@@ -1,6 +1,6 @@
 # API Route Determiner
 
-def route_apis(match: dict) -> list[str]:
+def route_apis(match: dict, strict: bool = False) -> list[str]:
     """
     Determine the appropriate domain-specific APIs to query based on a taxon's lineage.
 
@@ -12,12 +12,14 @@ def route_apis(match: dict) -> list[str]:
 
     Args:
         match (dict): A taxonomic match dictionary, typically retrieved from the 
-            GBIF species match API. Expected keys include 'kingdom', 'phylum', 
-            'class', 'order', and 'scientificName'. Missing keys are safely handled.
+            GBIF species match API.
+        strict (bool): If True, strictly limits databases to their exact taxonomic 
+            domain. If False (default), includes large regional plant herbaria 
+            in non-plant searches as a safeguard, because institutions frequently 
+            upload historical fungi/lichen data into plant portals.
 
     Returns:
-        list[str]: An ordered, deduplicated list of logical API keys (e.g., 
-            ["gbif", "index_fungorum", "symbiota_lichen", "genbank"]).
+        list[str]: An ordered, deduplicated list of logical API keys.
     """
 
     kingdom = (match.get("kingdom") or "").lower()
@@ -105,11 +107,22 @@ def route_apis(match: dict) -> list[str]:
         # For microbes / sequences, GenBank is often relevant
         apis += ["genbank"]
 
+
     # ----------------------
-    # General occurrence aggregators (cross-cutting)
+    # SAFEGUARD: The "Bycatch" Catchers
     # ----------------------
-    # We can safely add general portals or community platforms here
-    # apis += ["idigbio", "inaturalist"]
+    # Large regional herbaria are notorious for containing millions of miscategorized 
+    # or historically bundled records (like fungi filed under plants). If we are 
+    # not in strict mode, we always query them just in case.
+    if not strict:
+        apis += [
+            "symbiota_sernec",
+            "symbiota_neherbaria",
+            "symbiota_cch2",
+            "symbiota_midatlantic",
+            "symbiota_swbiodiversity",
+            "symbiota_bryophyte" # Often contains fungi that grow on moss
+        ]
 
     # Deduplicate while preserving order
     seen = set()
@@ -142,16 +155,17 @@ class TaxonRouter:
         """
         self.gbif = gbif_client
 
-    def route(self, name: str) -> list[str]:
+    def route(self, name: str, strict: bool = False) -> list[str]:
         """
         Resolve a scientific name and return the appropriate routing keys.
 
         Args:
             name (str): The scientific name to route (e.g., "Taraxacum officinale").
+            strict (bool): Whether to enforce strict taxonomic domain separation.
 
         Returns:
             list[str]: An ordered list of API string keys mapping to the databases 
                 that contain relevant data for this taxon.
         """
         match = self.gbif.search(name)
-        return route_apis(match)
+        return route_apis(match, strict=strict)
