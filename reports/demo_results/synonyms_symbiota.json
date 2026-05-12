@@ -1,0 +1,38 @@
+{
+  "symbiota_mycoportal": [
+    {
+      "canonicalName": "Amanita muscaria",
+      "author": "",
+      "date": "",
+      "publishedIn": "",
+      "url": "https://mycoportal.org/portal/taxa/index.php?taxon=95084"
+    }
+  ],
+  "symbiota_sernec": [
+    {
+      "canonicalName": "Amanita muscaria",
+      "author": "",
+      "date": "",
+      "publishedIn": "",
+      "url": "https://sernecportal.org/portal/taxa/index.php?taxon=371397"
+    }
+  ],
+  "symbiota_nansh": [
+    {
+      "canonicalName": "Amanita muscaria",
+      "author": "",
+      "date": "",
+      "publishedIn": "",
+      "url": "https://nansh.org/portal/taxa/index.php?taxon=371397"
+    }
+  ],
+  "symbiota_midatlantic": [
+    {
+      "canonicalName": "Amanita muscaria",
+      "author": "",
+      "date": "",
+      "publishedIn": "",
+      "url": "https://midatlanticherbaria.org/portal/taxa/index.php?taxon=371397"
+    }
+  ]
+}

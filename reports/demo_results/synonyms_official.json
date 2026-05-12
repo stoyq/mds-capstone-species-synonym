@@ -1,0 +1,282 @@
+[
+  {
+    "name": "Amanita muscaria",
+    "author": "",
+    "date": "",
+    "publishedIn": "",
+    "url": "https://www.gbif.org/species/8168319",
+    "source": "GBIF",
+    "confidence": 1.0,
+    "provenance": {
+      "api": "GBIF",
+      "raw": {
+        "canonicalName": "Amanita muscaria",
+        "author": "",
+        "date": "",
+        "publishedIn": "",
+        "url": "https://www.gbif.org/species/8168319"
+      },
+      "timestamp": "2026-05-12T21:24:58.051207"
+    }
+  },
+  {
+    "name": "Agaricus aureolus",
+    "author": "Kalchbr.",
+    "date": "",
+    "publishedIn": "(1873). Icon. Sel. Hymenomyc. Hung. (Budapest) 1: 9.",
+    "url": "https://www.gbif.org/species/5455639",
+    "source": "GBIF",
+    "confidence": 0.9,
+    "provenance": {
+      "api": "GBIF",
+      "raw": {
+        "canonicalName": "Agaricus aureolus",
+        "author": "Kalchbr.",
+        "date": "",
+        "publishedIn": "(1873). Icon. Sel. Hymenomyc. Hung. (Budapest) 1: 9.",
+        "url": "https://www.gbif.org/species/5455639"
+      },
+      "timestamp": "2026-05-12T21:24:58.051265"
+    }
+  },
+  {
+    "name": "Agaricus imperialis",
+    "author": "Batsch",
+    "date": "",
+    "publishedIn": "(1783). Elench. Fung. (Halle): 59.",
+    "url": "https://www.gbif.org/species/5955425",
+    "source": "GBIF",
+    "confidence": 0.9,
+    "provenance": {
+      "api": "GBIF",
+      "raw": {
+        "canonicalName": "Agaricus imperialis",
+        "author": "Batsch",
+        "date": "",
+        "publishedIn": "(1783). Elench. Fung. (Halle): 59.",
+        "url": "https://www.gbif.org/species/5955425"
+      },
+      "timestamp": "2026-05-12T21:24:58.051276"
+    }
+  },
+  {
+    "name": "Agaricus muscarius",
+    "author": "L.",
+    "date": "",
+    "publishedIn": "(1753). Sp. Pl. 2: 1172.",
+    "url": "https://www.gbif.org/species/5451774",
+    "source": "GBIF",
+    "confidence": 0.9,
+    "provenance": {
+      "api": "GBIF",
+      "raw": {
+        "canonicalName": "Agaricus muscarius",
+        "author": "L.",
+        "date": "",
+        "publishedIn": "(1753). Sp. Pl. 2: 1172.",
+        "url": "https://www.gbif.org/species/5451774"
+      },
+      "timestamp": "2026-05-12T21:24:58.051284"
+    }
+  },
+  {
+    "name": "Agaricus nobilis",
+    "author": "Bolton",
+    "date": "",
+    "publishedIn": "(1788). Hist. Fung. Halifax (Huddersfield) 2: 46, Tab. 46.",
+    "url": "https://www.gbif.org/species/3329091",
+    "source": "GBIF",
+    "confidence": 0.9,
+    "provenance": {
+      "api": "GBIF",
+      "raw": {
+        "canonicalName": "Agaricus nobilis",
+        "author": "Bolton",
+        "date": "",
+        "publishedIn": "(1788). Hist. Fung. Halifax (Huddersfield) 2: 46, Tab. 46.",
+        "url": "https://www.gbif.org/species/3329091"
+      },
+      "timestamp": "2026-05-12T21:24:58.051291"
+    }
+  },
+  {
+    "name": "Agaricus pseudoaurantiacus",
+    "author": "Bull.",
+    "date": "",
+    "publishedIn": "(1792). Hist. Champ. Fr. (Paris) 2(2): 673, Pl. 122.",
+    "url": "https://www.gbif.org/species/3329092",
+    "source": "GBIF",
+    "confidence": 0.9,
+    "provenance": {
+      "api": "GBIF",
+      "raw": {
+        "canonicalName": "Agaricus pseudoaurantiacus",
+        "author": "Bull.",
+        "date": "",
+        "publishedIn": "(1792). Hist. Champ. Fr. (Paris) 2(2): 673, Pl. 122.",
+        "url": "https://www.gbif.org/species/3329092"
+      },
+      "timestamp": "2026-05-12T21:24:58.051307"
+    }
+  },
+  {
+    "name": "Agaricus puellus",
+    "author": "Batsch",
+    "date": "",
+    "publishedIn": "(1786). Elench. Fung. (Halle): 59.",
+    "url": "https://www.gbif.org/species/5452606",
+    "source": "GBIF",
+    "confidence": 0.9,
+    "provenance": {
+      "api": "GBIF",
+      "raw": {
+        "canonicalName": "Agaricus puellus",
+        "author": "Batsch",
+        "date": "",
+        "publishedIn": "(1786). Elench. Fung. (Halle): 59.",
+        "url": "https://www.gbif.org/species/5452606"
+      },
+      "timestamp": "2026-05-12T21:24:58.051315"
+    }
+  },
+  {
+    "name": "Amanita aureola",
+    "author": "(Kalchbr.) Sacc.",
+    "date": "",
+    "publishedIn": "(1887). Syll. Fung. (Abellini) 5: 12.",
+    "url": "https://www.gbif.org/species/5452441",
+    "source": "GBIF",
+    "confidence": 0.9,
+    "provenance": {
+      "api": "GBIF",
+      "raw": {
+        "canonicalName": "Amanita aureola",
+        "author": "(Kalchbr.) Sacc.",
+        "date": "",
+        "publishedIn": "(1887). Syll. Fung. (Abellini) 5: 12.",
+        "url": "https://www.gbif.org/species/5452441"
+      },
+      "timestamp": "2026-05-12T21:24:58.051322"
+    }
+  },
+  {
+    "name": "Amanita circinnata",
+    "author": "Gray",
+    "date": "",
+    "publishedIn": "(1821). Nat. Arr. Brit. Pl. (London) 1: 600.",
+    "url": "https://www.gbif.org/species/5452605",
+    "source": "GBIF",
+    "confidence": 0.9,
+    "provenance": {
+      "api": "GBIF",
+      "raw": {
+        "canonicalName": "Amanita circinnata",
+        "author": "Gray",
+        "date": "",
+        "publishedIn": "(1821). Nat. Arr. Brit. Pl. (London) 1: 600.",
+        "url": "https://www.gbif.org/species/5452605"
+      },
+      "timestamp": "2026-05-12T21:24:58.051338"
+    }
+  },
+  {
+    "name": "Amanita formosa",
+    "author": "Gonn. & Rabenh.",
+    "date": "",
+    "publishedIn": "(1869). Myc. Europ. (Dresden) 1-2: Tab. 10, Fig. 2.",
+    "url": "https://www.gbif.org/species/5452657",
+    "source": "GBIF",
+    "confidence": 0.9,
+    "provenance": {
+      "api": "GBIF",
+      "raw": {
+        "canonicalName": "Amanita formosa",
+        "author": "Gonn. & Rabenh.",
+        "date": "",
+        "publishedIn": "(1869). Myc. Europ. (Dresden) 1-2: Tab. 10, Fig. 2.",
+        "url": "https://www.gbif.org/species/5452657"
+      },
+      "timestamp": "2026-05-12T21:24:58.051345"
+    }
+  },
+  {
+    "name": "Amanita puella",
+    "author": "(Batsch) Gonnerm. & Rabenh.",
+    "date": "",
+    "publishedIn": "",
+    "url": "https://www.gbif.org/species/5452294",
+    "source": "GBIF",
+    "confidence": 0.9,
+    "provenance": {
+      "api": "GBIF",
+      "raw": {
+        "canonicalName": "Amanita puella",
+        "author": "(Batsch) Gonnerm. & Rabenh.",
+        "date": "",
+        "publishedIn": "",
+        "url": "https://www.gbif.org/species/5452294"
+      },
+      "timestamp": "2026-05-12T21:24:58.051366"
+    }
+  },
+  {
+    "name": "Amanitaria muscaria",
+    "author": "(L.) E.-J.Gilbert",
+    "date": "",
+    "publishedIn": "(1940). In Bresadola, Iconogr. mycol., Suppl. I (Milan) 27: 76.",
+    "url": "https://www.gbif.org/species/3301084",
+    "source": "GBIF",
+    "confidence": 0.9,
+    "provenance": {
+      "api": "GBIF",
+      "raw": {
+        "canonicalName": "Amanitaria muscaria",
+        "author": "(L.) E.-J.Gilbert",
+        "date": "",
+        "publishedIn": "(1940). In Bresadola, Iconogr. mycol., Suppl. I (Milan) 27: 76.",
+        "url": "https://www.gbif.org/species/3301084"
+      },
+      "timestamp": "2026-05-12T21:24:58.051373"
+    }
+  },
+  {
+    "name": "Hypophyllum muscarium",
+    "author": "(L.) Paulet",
+    "date": "",
+    "publishedIn": "(1808). Trait\u00e9 Champ. (Paris) 2: 346, Tab. 157, Figs 1-3 (\u20191793-1829\u2032).",
+    "url": "https://www.gbif.org/species/12357845",
+    "source": "GBIF",
+    "confidence": 0.9,
+    "provenance": {
+      "api": "GBIF",
+      "raw": {
+        "canonicalName": "Hypophyllum muscarium",
+        "author": "(L.) Paulet",
+        "date": "",
+        "publishedIn": "(1808). Trait\u00e9 Champ. (Paris) 2: 346, Tab. 157, Figs 1-3 (\u20191793-1829\u2032).",
+        "url": "https://www.gbif.org/species/12357845"
+      },
+      "timestamp": "2026-05-12T21:24:58.051381"
+    }
+  },
+  {
+    "name": "Venenarius muscarius",
+    "author": "(L.) Millsp.",
+    "date": "",
+    "publishedIn": "(1913). West Virginia Geol. Surv., Ser. A 5(1): 131.",
+    "url": "https://www.gbif.org/species/12282853",
+    "source": "GBIF",
+    "confidence": 0.9,
+    "provenance": {
+      "api": "GBIF",
+      "raw": {
+        "canonicalName": "Venenarius muscarius",
+        "author": "(L.) Millsp.",
+        "date": "",
+        "publishedIn": "(1913). West Virginia Geol. Surv., Ser. A 5(1): 131.",
+        "url": "https://www.gbif.org/species/12282853"
+      },
+      "timestamp": "2026-05-12T21:24:58.051387"
+    }
+  }
+]
