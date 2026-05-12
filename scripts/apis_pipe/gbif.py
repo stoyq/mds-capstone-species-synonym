@@ -121,11 +121,12 @@ class GBIFAPI(SpeciesAPI):
 
     def occurrences(self, name: str, limit: int = 20):
         """
-        Retrieve occurrence records with images for a specific taxon from GBIF.
-
-        This method specifically requests records that contain 'StillImage' media. 
-        It parses the media arrays and extracts up to the top 3 image URLs directly 
-        into the root of each record dictionary for easy access by the frontend.
+        Retrieves a strictly mixed batch of occurrence records with images for a specific taxon from GBIF:
+        90% Institutional Specimens and 10% Citizen Science observations.
+        
+        It explicitly filters for records containing 'StillImage' media, parses 
+        the media arrays, and extracts up to 3 image URLs into a custom 
+        'top_3_images' key for easy access by the frontend UI.
 
         Args:
             name (str): The scientific name of the species to search for.
@@ -137,22 +138,65 @@ class GBIFAPI(SpeciesAPI):
                 Darwin Core fields AND a custom 'top_3_images' key containing a 
                 list of up to 3 image URL strings.
         """
-        resp = requests.get(
-            f"{self.BASE}/occurrence/search",
-            params={"scientificName": name, "limit": limit, "mediaType": "StillImage"},
-        )
-        resp.raise_for_status()
-        
-        records = []
-        for occ in resp.json().get("results", []):
-            # Extract Top 3 Images specifically
-            images = []
-            for media in occ.get("media", []):
-                if media.get("type") == "StillImage" and media.get("identifier"):
-                    images.append(media["identifier"])
-                    if len(images) == 3: break
+        institutional_limit = int(limit * 0.90)
+        citizen_limit = limit - institutional_limit
+
+        combined_records = []
+
+        # --- Helper Function to Extract Images ---
+        def process_and_extract_images(results_list):
+            processed = []
+            for occ in results_list:
+                images = []
+                for media in occ.get("media", []):
+                    if media.get("type") == "StillImage" and media.get("identifier"):
+                        images.append(media["identifier"])
+                        if len(images) == 3: break
+                
+                occ["top_3_images"] = images
+                processed.append(occ)
+            return processed
+        # -----------------------------------------
+
+        # 1. Query for Institutional Data (Museums, Herbaria, Universities)
+        try:
+            inst_resp = requests.get(f"{self.BASE}/occurrence/search", params={
+                "scientificName": name,
+                "limit": institutional_limit,
+                "hasCoordinate": "true",
+                "hasGeospatialIssue": "false",
+                "basisOfRecord": "PRESERVED_SPECIMEN",
+                "mediaType": "StillImage"  # Guarantee they have photos!
+            })
+            inst_resp.raise_for_status()
+            inst_data = inst_resp.json()
             
-            occ["top_3_images"] = images
-            records.append(occ)
+            if "results" in inst_data:
+                # Process the images before adding them to our final list
+                processed_inst = process_and_extract_images(inst_data["results"])
+                combined_records.extend(processed_inst)
+        except Exception as e:
+            print(f"GBIF Institutional query failed: {e}")
+
+        # 2. Query for Citizen Science Data (iNaturalist, Observation Networks)
+        try:
+            cit_resp = requests.get(f"{self.BASE}/occurrence/search", params={
+                "scientificName": name,
+                "limit": citizen_limit,
+                "hasCoordinate": "true",
+                "hasGeospatialIssue": "false",
+                "basisOfRecord": "HUMAN_OBSERVATION",
+                "mediaType": "StillImage"  # Guarantee they have photos!
+            })
+            cit_resp.raise_for_status()
+            cit_data = cit_resp.json()
             
-        return records
+            if "results" in cit_data:
+                # Process the images before adding them to our final list
+                processed_cit = process_and_extract_images(cit_data["results"])
+                combined_records.extend(processed_cit)
+        except Exception as e:
+            print(f"GBIF Citizen Science query failed: {e}")
+
+        # 3. Return the fully stitched, image-rich list to the aggregator
+        return combined_records
