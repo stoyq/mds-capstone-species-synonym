@@ -1,5 +1,4 @@
 import json
-import math
 import sys
 from pathlib import Path
 from urllib.parse import quote
@@ -13,15 +12,21 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent / "scripts"
 from APIs.call_APIs import call_apis
 
 SOURCE_LABELS = {
-    "gbif": "GBIF",
-    "genbank": "GenBank",
-    "mushroomobs": "Mushroom Observer",
+    "gbif":           "GBIF",
+    "genbank":        "GenBank",
+    "mushroomobs":    "Mushroom Observer",
+    "mycoportal":     "MyCoPortal",
+    "bryophyteportal":"Bryophyte Portal",
+    "macroalgae":     "Macroalgae Portal",
 }
 
 SOURCE_URLS = {
-    "gbif": "https://www.gbif.org/search?q={}",
-    "genbank": "https://www.ncbi.nlm.nih.gov/search/all/?term={}",
-    "mushroomobs": None,
+    "gbif":           "https://www.gbif.org/search?q={}",
+    "genbank":        "https://www.ncbi.nlm.nih.gov/search/all/?term={}",
+    "mushroomobs":    None,
+    "mycoportal":     "https://mycoportal.org/portal/taxa/index.php?taxon={}",
+    "bryophyteportal":"https://bryophyteportal.org/portal/taxa/index.php?taxon={}",
+    "macroalgae":     "https://macroalgae.org/portal/taxa/index.php?taxon={}",
 }
 
 CENTER_COLOR = "#EDE7F6"
@@ -30,51 +35,37 @@ CENTER_TEXT = "#4A148C"
 
 # Border / accent colour per source (used for borders and edges)
 SOURCE_COLORS = {
-    "gbif": "#1565C0",
-    "genbank": "#2E7D32",
-    "mushroomobs": "#BF360C",
+    "gbif":           "#1565C0",
+    "genbank":        "#2E7D32",
+    "mushroomobs":    "#BF360C",
+    "mycoportal":     "#00838F",
+    "bryophyteportal":"#6A1B9A",
+    "macroalgae":     "#558B2F",
 }
 # Lighter fill for DB nodes — dark text readable on all of these
 DB_BG_COLORS = {
-    "gbif": "#90CAF9",
-    "genbank": "#A5D6A7",
-    "mushroomobs": "#FFCC80",
+    "gbif":           "#90CAF9",
+    "genbank":        "#A5D6A7",
+    "mushroomobs":    "#FFCC80",
+    "mycoportal":     "#80DEEA",
+    "bryophyteportal":"#CE93D8",
+    "macroalgae":     "#C5E1A5",
 }
 # Even lighter fill for synonym nodes
 SYNONYM_COLORS = {
-    "gbif": "#E3F2FD",
-    "genbank": "#E8F5E9",
-    "mushroomobs": "#FFF3E0",
+    "gbif":           "#E3F2FD",
+    "genbank":        "#E8F5E9",
+    "mushroomobs":    "#FFF3E0",
+    "mycoportal":     "#E0F7FA",
+    "bryophyteportal":"#F3E5F5",
+    "macroalgae":     "#F1F8E9",
 }
 ERROR_COLOR = "#EEEEEE"
 ERROR_BORDER = "#9E9E9E"
 
-DB_RADIUS = 320
-SYN_RADIUS = 240
-
-DB_ANGLES = {
-    "gbif": -math.pi / 2,
-    "genbank": -math.pi / 2 + 2 * math.pi / 3,
-    "mushroomobs": -math.pi / 2 + 4 * math.pi / 3,
-}
-
-
-def _synonym_positions(parent_x, parent_y, parent_angle, count):
-    if count == 0:
-        return []
-    if count == 1:
-        return [(
-            parent_x + SYN_RADIUS * math.cos(parent_angle),
-            parent_y + SYN_RADIUS * math.sin(parent_angle),
-        )]
-    positions = []
-    for i in range(count):
-        angle = parent_angle + math.pi * (i / (count - 1) - 0.5)
-        positions.append((
-            parent_x + SYN_RADIUS * math.cos(angle),
-            parent_y + SYN_RADIUS * math.sin(angle),
-        ))
-    return positions
+ROW_HEIGHT = 150      # vertical spacing between source rows
+SYN_X_OFFSET = 280   # x of first synonym column (from source center)
+SYN_X_SPACING = 110  # x spacing between synonym columns
 
 
 @st.cache_data(ttl=3600)
@@ -98,14 +89,14 @@ def build_graph(query: str, results: dict, expanded: set) -> str:
       },
       "edges": {
         "arrows": { "to": { "enabled": true, "scaleFactor": 0.6 } },
-        "smooth": { "type": "curvedCW", "roundness": 0.15 },
+        "smooth": false,
         "color": { "color": "#aaaaaa", "opacity": 0.8 },
         "width": 1.5
       },
       "interaction": {
         "hover": true,
         "tooltipDelay": 150,
-        "dragNodes": true,
+        "dragNodes": false,
         "zoomView": true,
         "navigationButtons": true
       },
@@ -130,15 +121,19 @@ def build_graph(query: str, results: dict, expanded: set) -> str:
     )
 
     # ── DB + synonym nodes ────────────────────────────────────────────────────
+    row = 0
     for source, label in SOURCE_LABELS.items():
         data = results.get(source, {})
         is_error = isinstance(data, str)
         count = len(data) if isinstance(data, dict) else 0
         is_expanded = source in expanded
 
-        angle = DB_ANGLES[source]
-        db_x = int(DB_RADIUS * math.cos(angle))
-        db_y = int(DB_RADIUS * math.sin(angle))
+        if not is_error and count == 0:
+            continue
+
+        db_x = 0
+        db_y = ROW_HEIGHT * (row + 1)
+        row += 1
 
         if is_error:
             db_label = f"<b>{label}</b>\n<code>⚠ fetch error</code>"
@@ -150,11 +145,16 @@ def build_graph(query: str, results: dict, expanded: set) -> str:
             noun = "name" if count == 1 else "names"
             db_label = (
                 f"<b>{label}</b>\n"
-                f"{count} {noun} found  {arrow}"
+                f"{count} {noun} found"
             )
             bg = DB_BG_COLORS[source]
             border = SOURCE_COLORS[source]
             tooltip = f"{label}: {count} {noun} found"
+
+        url_template = SOURCE_URLS.get(source)
+        db_url = url_template.format(quote(query, safe="")) if url_template else None
+        if not db_url and not is_error:
+            tooltip += "\n(no direct link available for this source)"
 
         net.add_node(
             source,
@@ -169,6 +169,7 @@ def build_graph(query: str, results: dict, expanded: set) -> str:
             heightConstraint={"minimum": 64},
             x=db_x, y=db_y,
             title=tooltip,
+            url=db_url,
         )
         net.add_edge("center", source)
 
@@ -176,9 +177,10 @@ def build_graph(query: str, results: dict, expanded: set) -> str:
             continue
 
         names = list(data.keys())
-        positions = _synonym_positions(db_x, db_y, angle, len(names))
 
-        for name, (sx, sy) in zip(names, positions):
+        for j, name in enumerate(names):
+            sx = SYN_X_OFFSET + SYN_X_SPACING * j
+            sy = db_y
             node_id = f"{source}|{name}"
 
             # Binomial names: genus on line 1, epithet(s) on line 2
@@ -187,12 +189,13 @@ def build_graph(query: str, results: dict, expanded: set) -> str:
                 node_label = f"<b><i>{parts[0]}</i></b>\n<b><i>{' '.join(parts[1:])}</i></b>"
             else:
                 node_label = f"<b>{name}</b>"
-            node_label += f"\n<code>{label}</code>"
 
-            url = SOURCE_URLS.get(source)
+            node_url = url_template.format(quote(name, safe="")) if url_template else None
             tooltip = name
-            if url:
-                tooltip += f"\n{url.format(quote(name, safe=''))}"
+            if node_url:
+                tooltip += f"\n{node_url}"
+            else:
+                tooltip += "\n(no direct link available for this source)"
 
             net.add_node(
                 node_id,
@@ -207,10 +210,42 @@ def build_graph(query: str, results: dict, expanded: set) -> str:
                 heightConstraint={"minimum": 64},
                 x=int(sx), y=int(sy),
                 title=tooltip,
+                url=node_url,
             )
             net.add_edge(source, node_id)
 
-    return net.generate_html()
+    html = net.generate_html()
+    click_js = """<script>
+(function() {
+  var toast = document.createElement("div");
+  toast.style.cssText = [
+    "position:fixed", "bottom:24px", "left:50%", "transform:translateX(-50%)",
+    "background:#333", "color:#fff", "padding:8px 18px", "border-radius:6px",
+    "font:13px/1.4 sans-serif", "z-index:9999", "opacity:0",
+    "transition:opacity 0.25s", "pointer-events:none"
+  ].join(";");
+  document.body.appendChild(toast);
+
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.style.opacity = "1";
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function() { toast.style.opacity = "0"; }, 2500);
+  }
+
+  network.on("click", function(params) {
+    if (params.nodes.length > 0) {
+      var node = nodes.get(params.nodes[0]);
+      if (node && node.url) {
+        window.open(node.url, "_blank");
+      } else if (node) {
+        showToast("No direct link available for this source");
+      }
+    }
+  });
+})();
+</script>"""
+    return html.replace("</body>", click_js + "\n</body>")
 
 
 # ── Page setup ────────────────────────────────────────────────────────────────
@@ -218,53 +253,19 @@ st.set_page_config(page_title="Species Graph v2", layout="wide")
 
 with st.sidebar:
     st.title("Species Graph")
-    query = st.text_input("Species name", placeholder="e.g. Amanita muscaria")
+    query = st.text_input("Species name", placeholder="e.g. Marchantia polymorpha")
 
 if not query.strip():
     st.stop()
-
-# Reset on new search
-if st.session_state.get("last_query") != query.strip():
-    st.session_state.last_query = query.strip()
-    st.session_state.expanded = set()
 
 with st.sidebar:
     with st.spinner("Querying databases…"):
         results = fetch(query.strip())
 
-    st.divider()
-
-    # Expand/collapse: sidebar multiselect (pyvis iframe can't send click events back)
-    available = {
-        src: label
-        for src, label in SOURCE_LABELS.items()
-        if isinstance(results.get(src), dict) and results[src]
-    }
-    expanded_labels = st.multiselect(
-        "Expand sources",
-        options=list(available.values()),
-        default=list(available.values()),
-        help="Choose which databases to show synonyms for.",
-    )
-    label_to_src = {v: k for k, v in SOURCE_LABELS.items()}
-    expanded = {label_to_src[lbl] for lbl in expanded_labels}
-
-    # ── External links for each expanded source ───────────────────────────────
-    for src in expanded:
-        url_template = SOURCE_URLS.get(src)
-        if url_template is None:
-            continue
-        data = results.get(src, {})
-        if not isinstance(data, dict):
-            continue
-        st.divider()
-        st.caption(f"{SOURCE_LABELS[src]} links")
-        for name in data:
-            st.link_button(
-                name,
-                url_template.format(quote(name, safe="")),
-                use_container_width=True,
-            )
+expanded = {
+    src for src in SOURCE_LABELS
+    if isinstance(results.get(src), dict) and results[src]
+}
 
 # ── Graph ─────────────────────────────────────────────────────────────────────
 html = build_graph(query.strip(), results, expanded)
