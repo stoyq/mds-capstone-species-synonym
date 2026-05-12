@@ -1,70 +1,111 @@
 # Unified Occurrence Aggregator
 
+# scripts/core/aggregator.py
+import requests
+
 class SpeciesAggregator:
     """
     Aggregator for fetching and grouping occurrence records across multiple APIs.
 
     This class provides a unified interface to simultaneously query a primary 
-    aggregator (GBIF) and specialized regional databases (Symbiota portals) 
+    aggregator (like GBIF) and specialized regional databases (like Symbiota portals) 
     for physical occurrence data. It automatically expands searches to include 
     known synonyms, ensuring comprehensive data retrieval.
     """
-
-    def __init__(self, gbif, symbiota_clients: dict):
+    
+    def __init__(self, clients: dict, router=None):
         """
         Initialize the SpeciesAggregator.
 
         Args:
-            gbif (GBIFAPI): An initialized GBIF API client.
-            symbiota_clients (dict): A dictionary mapping a string label to an 
-                initialized SymbiotaAPI client instance. 
-                Example: {"lichen": LichenPortalClient, "myco": MycoPortalClient}
+            clients (dict): A dictionary mapping a string label to an initialized 
+                API client instance. 
+                Example: {"gbif": GBIFAPI(), "mycoportal": SymbiotaAPI("...")}
+            router (TaxonRouter, optional): An optional router instance to dynamically 
+                determine which APIs to query based on taxonomy.
         """
-        self.gbif = gbif
-        self.symbiota = symbiota_clients
+        self.clients = clients
+        self.router = router
 
-    def occurrences(self, name: str, synonyms: list[str]):
+    def occurrences(self, name: str, synonyms: list, apis: list, limit: int = 20) -> dict:
         """
         Retrieve occurrence records for a taxon and all of its known synonyms.
 
-        This method iterates through the primary name and all provided synonyms,
-        querying GBIF and every registered Symbiota portal. Because native 
-        Symbiota APIs are prone to blocks or timeouts, this method catches 
-        exceptions and appends them as error dictionaries within the results, 
-        preventing a single portal failure from crashing the entire aggregation.
+        Iterates through the primary name and all provided synonyms, querying 
+        every requested API. If a database goes offline or times out, it catches 
+        the exception and returns a structured warning status rather than 
+        crashing the pipeline.
 
         Args:
             name (str): The primary accepted scientific name to search for.
-            synonyms (list[str]): A list of string synonyms associated with the 
-                primary name.
+            synonyms (list[str]): A list of string synonyms associated with the taxon.
+            apis (list[str]): A list of dictionary keys indicating which APIs in 
+                `self.clients` should be queried.
+            limit (int, optional): The maximum number of records to retrieve per 
+                name query. Defaults to 20.
 
         Returns:
-            dict: A dictionary grouping the occurrence records by source.
-                The keys match the labels provided in `symbiota_clients` (plus 
-                a guaranteed "gbif" key). The values are lists containing either 
-                standardized occurrence dictionaries or localized error dictionaries.
+            dict: A dictionary grouping the occurrence records and statuses by source.
                 Example:
                 {
-                    "gbif": [{...}, {...}],
-                    "lichen": [{...}],
-                    "myco": [{"error": "403 Forbidden"}]
+                    "gbif": {
+                        "status": "success", 
+                        "data": [{...}, {...}]
+                    },
+                    "mycoportal": {
+                        "status": "warning", 
+                        "message": "The mycoportal database is currently down or timing out."
+                    }
                 }
         """
-        names = [name] + synonyms
         results = {}
+        
+        # Combine the primary name and synonyms into a single list to search
+        names_to_search = [name] + synonyms
 
-        # GBIF
-        results["gbif"] = []
-        for n in names:
-            results["gbif"] += self.gbif.occurrences(n)
+        for api_key in apis:
+            client = self.clients.get(api_key)
+            if client is None:
+                results[api_key] = {
+                    "status": "error", 
+                    "message": f"Configuration missing for {api_key}"
+                }
+                continue
 
-        # Symbiota portals
-        for label, client in self.symbiota.items():
-            results[label] = []
-            for n in names:
-                try:
-                    results[label] += client.occurrences(n)
-                except Exception as e:
-                    results[label].append({"error": str(e)})
-
+            try:
+                if hasattr(client, "occurrences"):
+                    all_records = []
+                    
+                    # Search the database for the primary name AND all synonyms
+                    for n in names_to_search:
+                        records = client.occurrences(n, limit=limit)
+                        if isinstance(records, list):
+                            all_records.extend(records)
+                            
+                    results[api_key] = {"status": "success", "data": all_records}
+                else:
+                    results[api_key] = {"status": "error", "message": "Method not supported."}
+                    
+            except requests.exceptions.Timeout:
+                # Specific warning for timeouts (database is hanging)
+                results[api_key] = {
+                    "status": "warning", 
+                    "message": f"The {api_key} database is currently down or timing out."
+                }
+            except requests.exceptions.ConnectionError:
+                # Catches DNS failures and dead servers (like NE Herbaria)
+                results[api_key] = {
+                    "status": "warning", 
+                    "message": f"Connection failed. The {api_key} server is offline or unreachable."
+                }
+            except requests.exceptions.HTTPError as e:
+                # Specific warning for server crashes/firewalls (e.g., 403, 500)
+                results[api_key] = {
+                    "status": "warning", 
+                    "message": f"The {api_key} database rejected the request (Status {e.response.status_code})."
+                }
+            except Exception as e:
+                # Catch-all for JSON parsing errors or other unexpected crashes
+                results[api_key] = {"status": "error", "message": str(e)}
+                
         return results

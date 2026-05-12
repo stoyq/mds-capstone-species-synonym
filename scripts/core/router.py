@@ -17,13 +17,12 @@ def route_apis(match: dict) -> list[str]:
 
     Returns:
         list[str]: An ordered, deduplicated list of logical API keys (e.g., 
-            ["gbif", "index_fungorum", "lichen_portal", "idigbio"]).
+            ["gbif", "index_fungorum", "symbiota_lichen", "genbank"]).
     """
 
     kingdom = (match.get("kingdom") or "").lower()
     phylum = (match.get("phylum") or "").lower()
     class_ = (match.get("class") or "").lower()
-    # order = (match.get("order") or "").lower() # currently not being used
     sci_name = (match.get("scientificName") or "").lower()
 
     apis: list[str] = []
@@ -40,23 +39,24 @@ def route_apis(match: dict) -> list[str]:
 
         # Pteridophytes (ferns, lycophytes) → PteridoPortal
         if phylum in ("polypodiophyta", "lycophyta") or "pteridophyte" in sci_name:
-            apis += ["pteridoportal"]
+            apis += ["symbiota_pterido"]
 
         # Bryophytes → Bryophyte Portal
         if phylum in ("bryophyta", "marchantiophyta", "anthocerotophyta"):
-            apis += ["bryophyte_portal"]
+            apis += ["symbiota_bryophyte"]
 
         # Macroalgae → Macroalgae.org
         if "algae" in sci_name or "macroalgae" in sci_name:
-            apis += ["macroalgae_portal", "algaebase"]
+            apis += ["symbiota_macroalgae"]
 
         # Regional Symbiota plant portals
         apis += [
-            "cch2",              # California
-            "sernec",            # SE US
-            "ne_herbaria",       # NE US
-            "midatlantic",       # Mid-Atlantic
-            "swbiodiversity",    # SW US
+            "symbiota_cch2",              # California
+            "symbiota_sernec",            # SE US
+            "symbiota_neherbaria",        # NE US
+            "symbiota_midatlantic",       # Mid-Atlantic
+            "symbiota_swbiodiversity",    # SW US
+            "symbiota_nansh"              # Small Herbaria (Plants)
         ]
 
     # ----------------------
@@ -68,19 +68,19 @@ def route_apis(match: dict) -> list[str]:
 
         # Lichens (often lichenized fungi) → Lichen Portal
         if "lichen" in sci_name or "cladonia" in sci_name or "peltigera" in sci_name:
-            apis += ["lichen_portal"]
+            apis += ["symbiota_lichen"]
 
         # Mycology collections
-        apis += ["mycoportal"]
+        apis += ["symbiota_mycoportal"]
 
         # Community / observation platforms
-        apis += ["mushroom_observer", "mycomap"]
+        apis += ["mushroomobs"]
 
     # ----------------------
     # Algae (Chromista / Protista)
     # ----------------------
     elif kingdom in ("chromista", "protista"):
-        apis += ["algaebase", "macroalgae_portal"]
+        apis += ["symbiota_macroalgae"]
 
     # ----------------------
     # Animals (Metazoa)
@@ -108,12 +108,8 @@ def route_apis(match: dict) -> list[str]:
     # ----------------------
     # General occurrence aggregators (cross-cutting)
     # ----------------------
-    # These are occurrence-only, not primary taxonomic backbones,
-    # but can be queried for almost any group.
-    apis += [
-        "idigbio",
-        "inaturalist",
-    ]
+    # We can safely add general portals or community platforms here
+    # apis += ["idigbio", "inaturalist"]
 
     # Deduplicate while preserving order
     seen = set()

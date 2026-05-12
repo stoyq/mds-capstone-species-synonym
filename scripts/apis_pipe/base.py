@@ -1,61 +1,68 @@
 # All API clients follow the same structure
 
-# APIs/planned_scripts/base.py
-
 from abc import ABC, abstractmethod
 
 class SpeciesAPI(ABC):
     """
     Abstract base class defining a unified interface for all biodiversity APIs.
 
-    This class enforces a standard contract for any API client (e.g., GBIF, 
-    Tropicos, GenBank) used within the application. Subclasses must implement 
-    all abstract methods to ensure consistent data retrieval, parsing, and 
-    formatting across different external data sources.
+    This blueprint enforces a strict contract: any database client added to the 
+    pipeline (e.g., GBIF, Symbiota, Tropicos) must implement these three core 
+    methods and return data in the standardized formats defined below.
     """
 
     @abstractmethod
     def search(self, name: str):
         """
-        Search for a specific taxon by its scientific name.
+        Query the primary backbone taxonomy to find a precise taxonomic match.
 
         Args:
-            name (str): The scientific name of the species or taxon 
-                (e.g., "Amanita muscaria").
+            name (str): The scientific name to search for (e.g., "Amanita muscaria").
 
         Returns:
-            dict: A structured dictionary containing basic taxonomic information
-                such as the accepted name, taxonomic rank, and specific API ID.
+            dict | xml.etree.ElementTree.Element: The parsed response data containing 
+                the database's internal ID or taxonomy resolution for the name.
         """
         pass
 
     @abstractmethod
-    def occurrences(self, name: str, limit: int = 20):
+    def occurrences(self, name: str, limit: int = 20) -> list[dict]:
         """
-        Retrieve physical or observational occurrence records for a specific taxon.
+        Retrieve physical occurrence records (specimens, observations) for a taxon.
 
         Args:
-            name (str): The scientific name of the species to search for.
-            limit (int, optional): The maximum number of occurrence records to 
-                return from the API. Defaults to 20.
+            name (str): The scientific name to query.
+            limit (int, optional): Maximum number of records to return. Defaults to 20.
 
         Returns:
-            list[dict]: A list of occurrence records. Each record is a dictionary 
-                containing standardized Darwin Core terms (e.g., geolocation, 
-                event date, publisher, and basis of record).
+            list[dict]: A list of occurrence records. Whenever possible, clients 
+                should format keys using standard Darwin Core terms (e.g., 
+                'decimalLatitude') AND include a custom 'top_3_images' key containing 
+                a list of up to 3 image URL strings.
         """
         pass
 
     @abstractmethod
-    def synonyms(self, name: str):
+    def synonyms(self, name: str) -> list[dict]:
         """
-        Retrieve a list of taxonomic synonyms for a given scientific name.
+        Retrieve taxonomic synonyms and their associated publication metadata.
 
         Args:
-            name (str): The currently accepted scientific name or target query.
+            name (str): The primary accepted scientific name or target query.
 
         Returns:
-            list[str]: A list of scientific names that are considered synonyms, 
-                misspellings, or historical classifications of the provided taxon.
+            list[dict]: A list of dictionaries containing the synonyms. Clients 
+                MUST strive to return the following strict metadata keys (using 
+                empty strings if the specific database lacks the data):
+                [
+                    {
+                        "canonicalName": "Amanita muscaria",
+                        "author": "(L.) Lam.",
+                        "date": "1783",
+                        "publishedIn": "Encycl. Méth. Bot. 1(1): 111",
+                        "url": "https://www.database.org/taxon/123"
+                    },
+                    ...
+                ]
         """
         pass

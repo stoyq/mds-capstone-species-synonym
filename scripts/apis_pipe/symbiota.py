@@ -1,4 +1,5 @@
-# APIs/planned_scripts/symbiota.py
+# Unified Symbiota API system data retrieval 
+import re
 import requests
 import xml.etree.ElementTree as ET
 from .base import SpeciesAPI
@@ -16,6 +17,12 @@ class SymbiotaAPI(SpeciesAPI):
     # Symbiota portals frequently block default Python user agents to prevent 
     # server scraping. Spoofing a standard browser header bypasses basic blocks.
     HEADERS = {"User-Agent": "Mozilla/5.0"}
+
+    # Matches rank abbreviations that indicate an infraspecific taxon to filter them out.
+    _INFRASPECIFIC_RE = re.compile(
+        r"\b(var\.|subsp\.|ssp\.|f\.|fo\.|subf\.|cv\.|sect\.|subsect\.|ser\.)",
+        re.IGNORECASE,
+    )
 
     def __init__(self, base_url: str):
         """
@@ -76,19 +83,152 @@ class SymbiotaAPI(SpeciesAPI):
         except ValueError:
             return ET.fromstring(resp.text)
 
-    def synonyms(self, name: str):
+    # ---------------------------------------------------------
+    # Synonym Scraping Logic
+    # ---------------------------------------------------------
+    def _get_tid(self, species_name: str) -> int | None:
         """
-        Retrieve taxonomic synonyms for a given scientific name.
+        Find the internal taxon ID (tid) for an exact species name match.
+
+        Uses the portal's internal autocomplete RPC endpoint to quickly 
+        resolve a string name to the database's primary key.
+
+        Args:
+            species_name (str): The capitalized scientific name to search for.
+
+        Returns:
+            int | None: The internal taxon ID if found, otherwise None.
+        """
+        resp = self._get(
+            "taxa/taxonomy/rpc/gettaxasuggest.php", 
+            {"term": species_name}
+        )
+        resp.raise_for_status()
+        for item in resp.json():
+            label = item.get("label", "")
+            if re.match(rf"^{re.escape(species_name)}(\s|$)", label):
+                return int(item["id"])
+        return None
+
+    def _resolve_accepted_tid(self, tid: int) -> tuple[int, str | None]:
+        """
+        Check if the given Taxon ID belongs to an accepted name or an outdated synonym.
+
+        If the ID belongs to a synonym, this method automatically resolves and 
+        returns the ID of the modern, accepted taxon.
+
+        Args:
+            tid (int): The internal taxon ID to check.
+
+        Returns:
+            tuple[int, str | None]: A tuple containing the accepted taxon ID 
+                and the accepted scientific name (if the original was a synonym).
+        """
+        resp = self._get(f"api/v2/taxonomy/{tid}", params={})
+        resp.raise_for_status()
+        data = resp.json()
+        if data.get("status") == "synonym":
+            accepted = data["accepted"]
+            return accepted["tid"], accepted["scientificName"]
+        return tid, None
+
+    def _scrape_synonyms(self, accepted_tid: int) -> list[dict]:
+        """
+        Scrape the HTML taxa page for synonym names and author citations.
+
+        Because Symbiota does not expose synonym endpoints natively, this function 
+        downloads the raw HTML species profile and uses Regular Expressions to 
+        extract taxonomy data directly from the 'synonymDiv' element.
+
+        Args:
+            accepted_tid (int): The internal ID of the accepted taxon.
+
+        Returns:
+            list[dict]: A list of dictionaries containing extracted synonym 
+                metadata (canonical name, author citation, and direct URL).
+        """
+        resp = self._get("taxa/index.php", {"tid": accepted_tid})
+        resp.raise_for_status()
+
+        syn_match = re.search(r'id="synonymDiv"[^>]*>(.*?)</div>', resp.text, re.DOTALL)
+        if not syn_match: return []
+
+        names = []
+        # Upgraded Regex: Grabs the italic name (Group 1) AND the text immediately after it (Group 2)
+        for match in re.finditer(r"<i>(.*?)</i>([^<]*)", syn_match.group(1)):
+            name = match.group(1).strip()
+            author = match.group(2).strip()
+            
+            # Clean up author string (remove trailing commas or whitespace)
+            author = re.sub(r'^[,\s]+|[,\s]+$', '', author)
+
+            if name and not self._INFRASPECIFIC_RE.search(name):
+                names.append({
+                    "canonicalName": name,
+                    "author": author,
+                    "date": "", # Symbiota rarely lists dates in this div
+                    "publishedIn": "",
+                    "url": f"{self.base.replace('/api', '')}/taxa/index.php?taxon={accepted_tid}"
+                })
+        return names
+
+    def synonyms(self, name: str) -> list[dict]:
+        """
+        Retrieve taxonomic synonyms by orchestrating a web scrape of the portal.
 
         Args:
             name (str): The scientific name to search for.
 
         Returns:
-            list: Always returns an empty list. The native Symbiota REST API 
-                currently does not expose an endpoint for synonym resolution.
+            list[dict]: A list of formatted dictionaries containing the synonym 
+                data and associated metadata. Returns an empty list if the portal 
+                blocks the scrape or fails.
         """
-        return []  # Symbiota does not expose synonyms via API
+        if not name or not name.strip(): return []
+        
+        # Capitalize first letter to match Symbiota's exact stored nomenclature
+        species_name = name[0].upper() + name[1:]
 
+        try:
+            tid = self._get_tid(species_name)
+            if tid is None: return []
+
+            accepted_tid, accepted_name = self._resolve_accepted_tid(tid)
+            synonyms_data = self._scrape_synonyms(accepted_tid)
+            
+            seen = {species_name}
+            base_url = f"{self.base.replace('/api', '')}/taxa/index.php?taxon={accepted_tid}"
+            
+            # 1. Add the queried name to the top of the list
+            results = [{
+                "canonicalName": species_name, 
+                "author": "", "date": "", "publishedIn": "", 
+                "url": base_url
+            }]
+            
+            # 2. If the user queried a synonym, explicitly add the accepted name too
+            if accepted_name and accepted_name not in seen:
+                seen.add(accepted_name)
+                results.append({
+                    "canonicalName": accepted_name, 
+                    "author": "", "date": "", "publishedIn": "", 
+                    "url": base_url
+                })
+                
+            # 3. Add all scraped synonyms, skipping duplicates
+            for syn in synonyms_data:
+                if syn["canonicalName"] not in seen:
+                    seen.add(syn["canonicalName"])
+                    results.append(syn)
+                    
+            return results
+            
+        except Exception as e:
+            return []
+
+    # ---------------------------------------------------------
+    # Occurrences Logic
+    # ---------------------------------------------------------
     def occurrences(self, name: str, limit: int = 20):
         """
         Retrieve occurrence records for a specific taxon.
@@ -116,7 +256,8 @@ class SymbiotaAPI(SpeciesAPI):
 
         # If response starts with "<" → it's HTML, not JSON
         if text.startswith("<!DOCTYPE html") or text.startswith("<html"):
-            return []  # HTML error page, no data
+            # Throw an error so the Aggregator knows the endpoint is broken!
+            raise RuntimeError(f"Endpoint returned an HTML webpage instead of data. The URL might be outdated.")
 
         # Try JSON
         try:

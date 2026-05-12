@@ -1,6 +1,12 @@
-# APIs/planned_scripts/gbif.py
+# GBIF covers the following: 
+# - GBIF Occurrence Portal
+# - iDigBio Portal
+# - VertNet
+# - iNaturalist
+# - Darwin Core
 
 import requests
+import re
 from .base import SpeciesAPI
 
 class GBIFAPI(SpeciesAPI):
@@ -52,55 +58,74 @@ class GBIFAPI(SpeciesAPI):
 
     def synonyms(self, name: str):
         """
-        Retrieve species-level synonyms for a given scientific name.
+        Retrieve species-level synonyms and metadata for a given scientific name.
 
         This method first resolves the name to its accepted usage key, then queries 
         the '/species/{key}/synonyms' endpoint. It filters the results to only include 
-        taxa at the 'SPECIES' rank.
+        taxa at the 'SPECIES' rank, and extracts authorship, publication dates, and URLs.
 
         Args:
             name (str): The scientific name to query.
 
         Returns:
-            list[dict]: A list of dictionaries containing the canonical names. 
-                The first item is always the currently accepted canonical name, 
-                followed by any discovered synonyms. 
-                Example: [{"canonicalName": "Amanita muscaria"}, ...]
+            list[dict]: A list of dictionaries containing the canonical names and 
+                associated metadata. The first item is always the currently accepted 
+                taxon, followed by any discovered synonyms. 
+                Example: 
+                [
+                    {
+                        "canonicalName": "Amanita muscaria",
+                        "author": "(L.) Lam.",
+                        "date": "1783",
+                        "publishedIn": "Encycl. Méth. Bot. 1(1): 111",
+                        "url": "https://www.gbif.org/species/3328328"
+                    },
+                    ...
+                ]
         """
         match = self.search(name)
         if match.get("matchType") == "NONE":
             return []
 
-        # Resolve accepted usage key
         usage_key = match.get("acceptedUsageKey") or match["usageKey"]
-
-        resp = requests.get(
-            f"{self.BASE}/species/{usage_key}/synonyms",
-            params={"limit": 500},
-        )
+        resp = requests.get(f"{self.BASE}/species/{usage_key}/synonyms", params={"limit": 500})
         resp.raise_for_status()
 
         results = []
+        
+        # Helper to extract Year from authorship string
+        def extract_year(authorship):
+            if not authorship: return ""
+            year_match = re.search(r'\b(17|18|19|20)\d{2}\b', authorship)
+            return year_match.group(0) if year_match else ""
 
-        # Add accepted name
-        accepted_name = (
-            match.get("canonicalName")
-            or match.get("species")
-            or match.get("scientificName")
-            or name
-        )
-        results.append({"canonicalName": accepted_name})
+        # Format accepted name
+        results.append({
+            "canonicalName": match.get("canonicalName") or name,
+            "author": match.get("authorship", ""),
+            "date": extract_year(match.get("authorship", "")),
+            "publishedIn": match.get("publishedIn", ""),
+            "url": f"https://www.gbif.org/species/{usage_key}"
+        })
 
-        # Add synonyms
         for item in resp.json().get("results", []):
             if item.get("rank") == "SPECIES" and item.get("canonicalName"):
-                results.append({"canonicalName": item["canonicalName"]})
-
+                results.append({
+                    "canonicalName": item["canonicalName"],
+                    "author": item.get("authorship", ""),
+                    "date": extract_year(item.get("authorship", "")),
+                    "publishedIn": item.get("publishedIn", ""),
+                    "url": f"https://www.gbif.org/species/{item.get('key')}"
+                })
         return results
 
     def occurrences(self, name: str, limit: int = 20):
         """
-        Retrieve occurrence records for a specific taxon from GBIF.
+        Retrieve occurrence records with images for a specific taxon from GBIF.
+
+        This method specifically requests records that contain 'StillImage' media. 
+        It parses the media arrays and extracts up to the top 3 image URLs directly 
+        into the root of each record dictionary for easy access by the frontend.
 
         Args:
             name (str): The scientific name of the species to search for.
@@ -108,13 +133,26 @@ class GBIFAPI(SpeciesAPI):
                 Defaults to 20.
 
         Returns:
-            list[dict]: A list of occurrence records, where each record is a 
-                dictionary containing Darwin Core formatted fields (e.g., 
-                decimalLatitude, decimalLongitude, basisOfRecord).
+            list[dict]: A list of occurrence records. Each record contains standard 
+                Darwin Core fields AND a custom 'top_3_images' key containing a 
+                list of up to 3 image URL strings.
         """
         resp = requests.get(
             f"{self.BASE}/occurrence/search",
-            params={"scientificName": name, "limit": limit},
+            params={"scientificName": name, "limit": limit, "mediaType": "StillImage"},
         )
         resp.raise_for_status()
-        return resp.json().get("results", [])
+        
+        records = []
+        for occ in resp.json().get("results", []):
+            # Extract Top 3 Images specifically
+            images = []
+            for media in occ.get("media", []):
+                if media.get("type") == "StillImage" and media.get("identifier"):
+                    images.append(media["identifier"])
+                    if len(images) == 3: break
+            
+            occ["top_3_images"] = images
+            records.append(occ)
+            
+        return records
