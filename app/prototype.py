@@ -11,16 +11,12 @@ To run:
 """
 
 import json
-import sys
-from pathlib import Path
 
 import pandas as pd
 import streamlit as st
 
-sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
-
-from APIs.call_APIs import call_apis
-from utils.fuzzy_search import fuzzy_search
+from scripts.APIs.call_APIs import call_apis
+from scripts.utils.fuzzy_search import fuzzy_search
 
 st.title("Species Name Synonym Search")
 
@@ -34,6 +30,9 @@ source_labels = {
     "gbif": "GBIF",
     "genbank": "GenBank",
     "mushroomobs": "Mushroom Observer",
+    "mycoportal": "MyCoPortal",
+    "bryophyteportal": "BryophytePortal",
+    "macroalgae": "Macroalgae",
 }
 
 with st.expander("Advanced filters"):
