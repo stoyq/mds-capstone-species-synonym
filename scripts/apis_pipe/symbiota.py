@@ -150,23 +150,26 @@ class SymbiotaAPI(SpeciesAPI):
         resp = self._get("taxa/index.php", {"tid": accepted_tid})
         resp.raise_for_status()
 
+        # Let's print out whether the box actually exists in their code!
+        if 'id="synonymDiv"' in resp.text:
+            print(f"\nSUCCESS! Found synonym box for tid {accepted_tid} on {self.base}")
+        else:
+            print(f"\nWARNING: No synonym box found on the webpage for tid {accepted_tid} on {self.base}")
+
         syn_match = re.search(r'id="synonymDiv"[^>]*>(.*?)</div>', resp.text, re.DOTALL)
         if not syn_match: return []
 
         names = []
-        # Upgraded Regex: Grabs the italic name (Group 1) AND the text immediately after it (Group 2)
         for match in re.finditer(r"<i>(.*?)</i>([^<]*)", syn_match.group(1)):
             name = match.group(1).strip()
             author = match.group(2).strip()
-            
-            # Clean up author string (remove trailing commas or whitespace)
             author = re.sub(r'^[,\s]+|[,\s]+$', '', author)
 
             if name and not self._INFRASPECIFIC_RE.search(name):
                 names.append({
                     "canonicalName": name,
                     "author": author,
-                    "date": "", # Symbiota rarely lists dates in this div
+                    "date": "", 
                     "publishedIn": "",
                     "url": f"{self.base.replace('/api', '')}/taxa/index.php?taxon={accepted_tid}"
                 })
