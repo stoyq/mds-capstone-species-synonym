@@ -8,20 +8,20 @@ Run from the home directory:
 """
 
 import pytest
-from test_API import ApiContractTests
 
 from scripts.APIs.MushroomObs import get_mushroom_observer_synonyms
+from tests.APIs.template_ApiTests import ApiTests
 
 
-class TestMushroomObsContract(ApiContractTests):
-    @pytest.fixture
+class TestMushroomObsContract(ApiTests):
+    @pytest.fixture(scope="class")
     def api_fn(self):
         return get_mushroom_observer_synonyms
 
-    @pytest.fixture
+    @pytest.fixture(scope="class")
     def valid_species_with_synonyms(self):
         return "Amanita muscaria"
 
-    @pytest.fixture
+    @pytest.fixture(scope="class")
     def valid_species_no_synonyms(self):
         return "Candelariella antennaria"

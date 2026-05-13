@@ -1,9 +1,9 @@
 """
 prototype.py — Streamlit app for fungal species synonym search
 
-Provides a search interface that queries GBIF, GenBank, and MushroomObserver
-for species-level synonyms of a given fungal species name, and displays the
-results from each API side by side.
+Provides a search interface that queries GBIF, GenBank, MushroomObserver,
+MyCoPortal, IndexFungorum, and Catalogue of Life for species-level synonyms
+of a given fungal species name, and displays the results from each API side by side.
 
 To run:
     cd app/
@@ -15,7 +15,7 @@ import json
 import pandas as pd
 import streamlit as st
 
-from scripts.APIs.call_APIs import call_apis
+from scripts.utils.call_APIs import call_apis
 from scripts.utils.fuzzy_search import fuzzy_search
 
 st.title("Species Name Synonym Search")
@@ -24,13 +24,19 @@ st.title("Species Name Synonym Search")
 if "pending_query" in st.session_state:
     st.session_state["query_input"] = st.session_state.pop("pending_query")
 
-query = st.text_input("Enter a species name", placeholder="e.g. Amanita muscaria", key="query_input")
+query = st.text_input(
+    "Enter a species name", placeholder="e.g. Amanita muscaria", key="query_input"
+)
 
 source_labels = {
     "gbif": "GBIF",
     "genbank": "GenBank",
     "mushroomobs": "Mushroom Observer",
     "mycoportal": "MyCoPortal",
+    "bryophyteportal": "BryophytePortal",
+    "macroalgae": "Macroalgae",
+    "indexfungorum": "Index Fungorum",
+    "col": "Catalogue of Life",
 }
 
 with st.expander("Advanced filters"):
