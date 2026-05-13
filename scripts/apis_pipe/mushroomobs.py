@@ -82,6 +82,7 @@ class MushroomObserverAPI(SpeciesAPI):
         params = {
             "name": name,
             "include_synonyms": "true",
+            "detail": "high",
             "format": "json"
         }
         
