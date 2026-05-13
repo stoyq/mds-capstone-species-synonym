@@ -69,3 +69,12 @@ This is the public-facing function that your SynonymEngine actually calls. It ru
 
 5. Formats the scraped names into the clean list of dictionaries ([{"canonicalName": "Amanita muscaria"}]) that your pipeline expects.
 It wraps all of this in a massive try/except block so that if the website changes its HTML layout and breaks the scraper, it just quietly returns an empty list rather than crashing your entire project.
+
+### _scrape_occurrences_html()
+This retrieves Physical Specimen Records. It acts as an emergency "safety net" for the main aggregator. When the portal's API completely fails and returns a visual HTML webpage instead of machine-readable JSON, this function steps in to rescue the physical occurrence data.
+
+It does not initiate a network request. It takes the html_text that was already downloaded by the main occurrences() function. It acts purely as a parser for data already in memory.
+
+It hunts for data tables. It searches the page for `<table>` elements with specific identifiers (id="occTable", class="styledtable", or class="table").
+
+It has a dynamic schema. It reads the `<th>` (table headers) dynamically and uses whatever text the portal chose as the dictionary keys. It maps the `<td>` (table row) values to those headers.
