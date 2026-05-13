@@ -49,34 +49,46 @@ source_labels = {
     "mushroomobs": "Mushroom Observer"
 }
 
-with st.expander("Advanced filters (Source Databases)", expanded=False):
-    selected_labels = []
-    
-    # Create three neat columns for our toggles
-    col1, col2, col3 = st.columns(3)
+# Smart vs Manual Toggle
+st.markdown("### Search Configuration")
+search_mode = st.radio(
+    "Database Selection Mode:",
+    ["🧠 Smart Routing (Auto-detect by Kingdom)", "🛠️ Manual Selection"],
+    horizontal=True
+)
 
-    with col1:
-        st.markdown("### 🌍 Global Backbone")
-        if st.checkbox(source_labels["gbif"], value=True):
-            selected_labels.append(source_labels["gbif"])
+selected_sources = None # Default to None so call_apis uses the Router!
+selected_labels = []
 
-    with col2:
-        st.markdown("### 🌿 Symbiota Portals")
-        for key, label in source_labels.items():
-            if key.startswith("symbiota_"):
-                if st.checkbox(label, value=True):
-                    selected_labels.append(label)
+if search_mode == "🛠️ Manual Selection":
+    with st.expander("Advanced filters (Source Databases)", expanded=True):
+        col1, col2, col3 = st.columns(3)
 
-    with col3:
-        st.markdown("### 🔬 Independent APIs")
-        independent_keys = ["col", "tropicos", "index_fungorum", "genbank", "mushroomobs"]
-        for key in independent_keys:
-            if st.checkbox(source_labels[key], value=True):
-                selected_labels.append(source_labels[key])
+        with col1:
+            st.markdown("### 🌍 Global Backbone")
+            if st.checkbox(source_labels["gbif"], value=True):
+                selected_labels.append(source_labels["gbif"])
 
-selected_sources = [
-    src for src, label in source_labels.items() if label in selected_labels
-]
+        with col2:
+            st.markdown("### 🌿 Symbiota Portals")
+            for key, label in source_labels.items():
+                if key.startswith("symbiota_"):
+                    # Default Symbiota to False in manual mode so it isn't overwhelming
+                    if st.checkbox(label, value=False): 
+                        selected_labels.append(label)
+
+        with col3:
+            st.markdown("### 🔬 Independent APIs")
+            independent_keys = ["col", "tropicos", "index_fungorum", "genbank", "mushroomobs"]
+            for key in independent_keys:
+                if st.checkbox(source_labels[key], value=False):
+                    selected_labels.append(source_labels[key])
+
+    selected_sources = [
+        src for src, label in source_labels.items() if label in selected_labels
+    ]
+else:
+    st.caption("The pipeline will automatically analyze the species and query the most relevant databases.")
 
 def display_name_for(name: str) -> str:
     """Helper: normalize display of a name (capitalize first char)"""
@@ -96,17 +108,31 @@ def clean_occurrence_name(name: str) -> str:
         return f"{words[0]} {words[1]}"
     return name.strip()
 
+def extract_year(text: str) -> int:
+    """Extracts a 4-digit year from a messy date or author string."""
+    if not text: return 9999
+    # Look for a year between 1700 and 2099
+    match = re.search(r'\b(1[7-9]\d{2}|20\d{2})\b', str(text))
+    return int(match.group(1)) if match else 9999
 
 if query:
-    if not selected_sources:
+    if search_mode == "🛠️ Manual Selection" and not selected_sources:
         st.warning("Select at least one source to query.")
     else:
         with st.spinner("Executing centralized pipeline (fetching synonyms & occurrences)..."):
             
             # --- 1. CALL THE MASTER BACKEND ---
+            # If Smart Routing is on, selected_sources is None!
             raw_json = call_apis(query=query, sources=selected_sources, limit=20)
             master_data = json.loads(raw_json)
             
+            # Read the Router's mind!
+            # If the user used Smart Routing, we dynamically rebuild the UI columns 
+            # based on whichever databases the backend actually queried.
+            if not selected_sources:
+                selected_sources = list(master_data.get("occurrences", {}).keys())
+                selected_labels = [source_labels.get(src, src) for src in selected_sources]
+
             syn_data = master_data.get("synonyms", {})
             occ_data = master_data.get("occurrences", {})
 
@@ -117,6 +143,30 @@ if query:
             display_names_map = {query_clean.lower(): query_clean}
             
             source_names_found = {src: set() for src in selected_sources}
+            
+            # NEW: Track the earliest date and link for each name
+            earliest_tracker = {} 
+
+            # NEW: Track the earliest date, author, and link for each name
+            earliest_tracker = {} 
+
+            def update_earliest(nm_lower, date_str, author_str, url):
+                """Helper to check if a new date is older than our saved date."""
+                if not nm_lower or not date_str: return
+                year = extract_year(date_str)
+                if year == 9999: return # Couldn't find a valid year
+                
+                current_oldest = earliest_tracker.get(nm_lower, {}).get("year", 9999)
+                if year < current_oldest:
+                    # FIX: Streamlit LinkColumn breaks if the URL is empty or missing 'http'
+                    clean_url = url if (url and isinstance(url, str) and url.startswith("http")) else None
+                    
+                    earliest_tracker[nm_lower] = {
+                        "year": year, 
+                        "display_date": date_str, 
+                        "author": author_str or "Unknown",
+                        "url": clean_url # MUST be None if invalid, not ""
+                    }
 
             def register_name(raw_nm, src_key=None):
                 """Helper to clean, track, and map names to their sources."""
@@ -134,25 +184,26 @@ if query:
                 return nm_lower
 
             # --- 3. PROCESS THE JSON PAYLOAD ---
-            
-            official_accepted_name = None # <--- NEW: Track the true accepted name
+            official_accepted_name = None 
 
             # A. Process Official Synonyms
             for s in syn_data.get("official", []):
                 if isinstance(s, dict) and "error" not in s:
                     nm_lower = register_name(s.get("name"))
-                    
-                    # The first valid name from the official backbone is our Accepted Name!
                     if nm_lower and not official_accepted_name:
                         official_accepted_name = nm_lower
 
-                    # Try to match the official source text back to our toggles (e.g. GBIF)
+                    # Try to extract a year from the Author or Date string
+                    author_val = s.get("author", "")
+                    date_val = s.get("date") or author_val
+                    url = s.get("url", "")
+                    update_earliest(nm_lower, date_val, author_val, url)
+
                     src_str = s.get("source", "").lower()
                     for active_src in selected_sources:
                         if active_src.lower() in src_str or source_labels.get(active_src, "").lower() in src_str:
                             if nm_lower: source_names_found[active_src].add(nm_lower)
 
-            # Fallback just in case the official backbone failed
             if not official_accepted_name:
                 official_accepted_name = query_clean.lower()
 
@@ -161,20 +212,27 @@ if query:
                 if src in selected_sources:
                     for rec in records:
                         if isinstance(rec, dict) and "error" not in rec:
-                            register_name(rec.get("canonicalName"), src)
+                            nm_lower = register_name(rec.get("canonicalName"), src)
+                            author_val = rec.get("author", "")
+                            date_val = rec.get("date") or author_val
+                            update_earliest(nm_lower, date_val, author_val, rec.get("url", ""))
 
             # C. Process Independent Synonyms
             for src, records in syn_data.get("independent", {}).items():
                 if src in selected_sources:
                     for rec in records:
                         if isinstance(rec, dict) and "error" not in rec:
-                            register_name(rec.get("canonicalName"), src)
+                            nm_lower = register_name(rec.get("canonicalName"), src)
+                            author_val = rec.get("author", "")
+                            date_val = rec.get("date") or author_val
+                            update_earliest(nm_lower, date_val, author_val, rec.get("url", ""))
+
+            # Master list to hold image URLs for the gallery
+            gallery_images = []
 
             # D. Process Occurrences & Warnings
             for src in selected_sources:
                 raw_occ = occ_data.get(src, {})
-                
-                # Check for UI warnings generated by the Aggregator
                 if isinstance(raw_occ, dict):
                     if raw_occ.get("status") == "warning":
                         st.warning(f"{source_labels.get(src)}: {raw_occ.get('message')}")
@@ -184,14 +242,21 @@ if query:
                 else:
                     records = raw_occ if isinstance(raw_occ, list) else []
 
-                # Extract names from occurrences
                 if records and len(records) > 0:
-                    source_names_found[src].add(query_clean.lower()) # Give credit for query
-                    
+                    source_names_found[src].add(query_clean.lower()) 
                     for rec in records:
                         raw_name = rec.get("scientificName") or rec.get("name") or rec.get("canonicalName")
-                        if raw_name: register_name(raw_name, src)
+                        if raw_name: 
+                            nm_lower = register_name(raw_name, src)
+                            evt_date = str(rec.get("eventDate", ""))
+                            occ_url = rec.get("occurrenceID") or rec.get("url") or ""
+                            update_earliest(nm_lower, evt_date, "Observation Data", occ_url)
 
+                            # Extract images from the occurrence record!
+                            images = rec.get("top_3_images", [])
+                            for img_url in images:
+                                if img_url and img_url not in gallery_images:
+                                    gallery_images.append(img_url)
 
         # --- 4. BUILD THE SPLIT UI TABLES OR FALLBACK ---
         
@@ -210,7 +275,7 @@ if query:
                         st.session_state.pending_query = suggestion
                         st.rerun()
         else:
-            # --- NEW: Separate the rows into Accepted vs Synonyms ---
+            # Separate the rows into Accepted vs Synonyms ---
             accepted_rows = []
             synonym_rows = []
 
@@ -225,8 +290,17 @@ if query:
                 
                 count = sum(1 for v in checks.values() if v)
                 
+                # Fetch the earliest data for this specific row
+                historical_data = earliest_tracker.get(name_lower, {})
+                earliest_date = historical_data.get("display_date", "Unknown")
+                author = historical_data.get("author", "Unknown")
+                record_url = historical_data.get("url", None) # Safely pulls None if invalid
+
                 row_data = {
                     "Name": display_name,
+                    "Earliest Date": earliest_date, 
+                    "Author": author,
+                    "Source Link": record_url, 
                     **checks,
                     "_count": count
                 }
@@ -236,36 +310,45 @@ if query:
                 else:
                     synonym_rows.append(row_data)
 
-            # Sort the synonym rows by how many databases use them
             synonym_rows.sort(key=lambda r: -r.pop("_count"))
-            for r in accepted_rows: r.pop("_count", None) # clean up the hidden column
+            for r in accepted_rows: r.pop("_count", None) 
 
             # Define column configurations
-            col_config = {"Name": st.column_config.TextColumn(width="large")}
+            col_config = {
+                "Name": st.column_config.TextColumn(width="medium"),
+                "Earliest Date": st.column_config.TextColumn(width="small"),
+                "Author": st.column_config.TextColumn(width="medium"),
+                "Source Link": st.column_config.LinkColumn(width="small", display_text="View Record")
+            }
+            
             for label in selected_labels:
                 col_config[label] = st.column_config.TextColumn(width="small")
 
+            # Render the Image Gallery
+            if gallery_images:
+                st.markdown("### 📸 Recent Field Observations")
+                # Limit to 3 or 4 images so we don't overwhelm the page
+                display_images = gallery_images[:3] 
+                
+                # Create dynamic columns based on how many images we found
+                # By creating 7 columns but only using 3, we force the images to be much smaller!
+                cols = st.columns(7)
+                for i, img_url in enumerate(display_images):
+                    with cols[i]:
+                        # Use use_container_width to make them scale beautifully
+                        st.image(img_url, use_container_width=True)
+                st.divider() # Add a neat line to separate photos from the taxonomy tables
+
             # Render Accepted Name Table
-            st.markdown("### Accepted Species Name")
+            st.markdown("### 🟢 Accepted Species Name")
             if accepted_rows:
                 df_acc = pd.DataFrame(accepted_rows)
-                # Highlight the accepted name row
-                st.dataframe(
-                    df_acc,
-                    hide_index=True,
-                    width="stretch",
-                    column_config=col_config,
-                )
+                st.dataframe(df_acc, hide_index=True, width="stretch", column_config=col_config)
             
             # Render Synonyms Table
             if synonym_rows:
-                st.markdown("### Known Synonyms & Aliases")
+                st.markdown("### 📝 Known Synonyms & Aliases")
                 df_syn = pd.DataFrame(synonym_rows)
-                st.dataframe(
-                    df_syn,
-                    hide_index=True,
-                    width="stretch",
-                    column_config=col_config,
-                )
+                st.dataframe(df_syn, hide_index=True, width="stretch", column_config=col_config)
             else:
                 st.info("No historical synonyms found for this species.")
