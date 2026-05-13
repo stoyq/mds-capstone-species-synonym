@@ -23,13 +23,6 @@ Source = str
 def _make_clients() -> dict:
     """
     Initialize and return a dictionary of all active API clients.
-    
-    With the modern architecture, class constructors do not perform network 
-    requests, so it is safe to instantiate them directly without a wrapper. 
-    Network errors are handled gracefully during execution in the core engines.
-
-    Returns:
-        dict: A mapping of API string keys to their initialized client instances.
     """
     clients = {
         "gbif": GBIFAPI(),
@@ -59,9 +52,10 @@ def call_apis(query: str, sources: Optional[List[Source]] = None, limit: int = 2
     """
     Orchestrate the synonym and occurrence retrieval for requested sources.
 
-    Initializes the required pipeline engines and routes the query. It strips 
-    down the complex synonym dictionaries to feed plain strings into the aggregator, 
-    and returns the final occurrence data as a JSON string.
+    Initializes the required pipeline engines and routes the query. It sweeps 
+    official backbones, regional Symbiota portals, and independent databases 
+    for historical synonyms, aggregates them all into string names, and uses 
+    them to fetch robust occurrence records.
 
     Args:
         query (str): The scientific name to search.
@@ -70,7 +64,8 @@ def call_apis(query: str, sources: Optional[List[Source]] = None, limit: int = 2
         limit (int): The maximum number of occurrence records to retrieve per API.
 
     Returns:
-        str: A JSON-formatted string containing the occurrence results, keyed by API.
+        str: A master JSON-formatted string containing two primary keys: 
+             'synonyms' (metadata for the UI) and 'occurrences' (physical records).
     """
     clients = _make_clients()
 
@@ -85,31 +80,70 @@ def call_apis(query: str, sources: Optional[List[Source]] = None, limit: int = 2
 
     agg = SpeciesAggregator(clients=clients, router=router)
 
-    # 1) Fetch Synonyms (Returns list of complex dictionaries)
-    try:
-        synonyms_data = syn_engine.get_synonyms(query)
-    except Exception as e:
-        return json.dumps({"status": "error", "message": f"Synonym lookup failed: {e}"}, indent=2)
+    # Decide which APIs to query
+    selected = sources if sources else router.route(query)
 
-    # Extract unique string names to feed to the aggregator
-    # The aggregator only requires string names (e.g. ["Amanita muscaria"]), not the full metadata.
+    # --- 1. Fetch Official Synonyms ---
+    try:
+        official_syns = syn_engine.get_synonyms(query)
+    except Exception as e:
+        official_syns = [{"error": f"Official synonym lookup failed: {e}"}]
+
+    # --- 2. Fetch Symbiota & Independent Synonyms ---
+    symbiota_syns = {}
+    independent_syns = {}
+    backbones = ["gbif", "col", "tropicos", "index_fungorum"]
+    
+    for key in selected:
+        client = clients.get(key)
+        if client and hasattr(client, "synonyms"):
+            if key.startswith("symbiota_"):
+                try:
+                    s_syns = client.synonyms(query)
+                    if s_syns: symbiota_syns[key] = s_syns
+                except Exception:
+                    pass
+            elif key not in backbones:
+                try:
+                    ind_syns = client.synonyms(query)
+                    if ind_syns: independent_syns[key] = ind_syns
+                except Exception:
+                    pass
+
+    # --- 3. Consolidate String Names for the Aggregator ---
+    # We must extract ALL the names we just found so the occurrence search is complete!
     synonyms_list = []
     seen = {query.lower()}
-    for s in synonyms_data:
+    
+    for s in official_syns:
         nm = s.get("name")
         if nm and nm.lower() not in seen:
             seen.add(nm.lower())
             synonyms_list.append(nm)
+            
+    # Add the local/independent string names as well
+    for syn_dict in [symbiota_syns, independent_syns]:
+        for api_key, syn_records in syn_dict.items():
+            for rec in syn_records:
+                nm = rec.get("canonicalName")
+                if nm and nm.lower() not in seen:
+                    seen.add(nm.lower())
+                    synonyms_list.append(nm)
 
-    # 2) Decide which APIs to query
-    selected = sources if sources else router.route(query)
-
-    # 3) Fetch Occurrences
-    # The aggregator handles errors natively per client and returns "status" blocks
+    # --- 4. Fetch Occurrences ---
     try:
         occurrences = agg.occurrences(query, synonyms=synonyms_list, apis=selected, limit=limit)
     except Exception as e:
-        return json.dumps({"status": "error", "message": f"Occurrence lookup failed: {e}"}, indent=2)
+        occurrences = {"status": "error", "message": f"Occurrence lookup failed: {e}"}
 
-    # 4) Return unified JSON 
-    return json.dumps(occurrences, indent=2)
+    # --- 5. Return the Master JSON Payload ---
+    master_payload = {
+        "synonyms": {
+            "official": official_syns,
+            "symbiota": symbiota_syns,
+            "independent": independent_syns
+        },
+        "occurrences": occurrences
+    }
+    
+    return json.dumps(master_payload, indent=2)
