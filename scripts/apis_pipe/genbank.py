@@ -1,4 +1,5 @@
 import requests
+import time
 from .base import SpeciesAPI
 
 class GenBankAPI(SpeciesAPI):
@@ -69,6 +70,9 @@ class GenBankAPI(SpeciesAPI):
         """
         results = []
         try:
+            # Respect NCBI's rate limit (max 3 requests per second)
+            time.sleep(0.35)
+
             # 1. Search the Nucleotide database for the organism
             search_url = f"{self.BASE_URL}/esearch.fcgi"
             search_params = {
