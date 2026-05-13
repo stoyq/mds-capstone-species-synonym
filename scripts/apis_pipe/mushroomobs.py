@@ -34,6 +34,12 @@ class MushroomObserverAPI(SpeciesAPI):
         (re.compile(r"\bsubgen\.\s*", re.IGNORECASE), "subgenera"),
         (re.compile(r"\bsubg\.\s*", re.IGNORECASE), "subgenera"),
     ]
+    def search(self, name: str) -> dict:
+        """
+        Satisfies the SpeciesAPI abstract base class requirement.
+        Mushroom Observer is used for occurrences, not as a primary taxonomic backbone.
+        """
+        return {}
 
     def _parse_synonym(self, full_name: str, species_name: str) -> tuple[str, str]:
         """
