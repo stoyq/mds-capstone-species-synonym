@@ -38,7 +38,7 @@ class TropicosAPI(SpeciesAPI):
                 "Set TROPICOS_API_KEY in your environment or pass api_key explicitly."
             )
 
-    def _params(self):
+    def _params(self) -> dict:
         """
         Internal helper to construct standard required query parameters.
 
@@ -46,84 +46,114 @@ class TropicosAPI(SpeciesAPI):
         in the URL query string for every single request.
 
         Returns:
-            dict: A dictionary of standard query parameters.
+            dict: A dictionary containing the API key and JSON format flag.
         """
         return {"apikey": self.key, "format": "json"}
 
-    def search(self, name: str):
+    def search(self, name: str) -> dict:
         """
-        Search the Tropicos database for a botanical name.
-
-        Uses a wildcard search to find matching names and returns their associated 
-        Tropicos metadata, most importantly the 'NameId' required for further queries.
+        Search the Tropicos database to resolve a name to its internal NameId.
 
         Args:
             name (str): The scientific name to search for.
 
         Returns:
-            list[dict]: A list of matching records. If no matches are found, 
-                Tropicos typically returns a list containing a single error 
-                dictionary (e.g., [{"Error": "No names found"}]).
+            dict: A standardized dictionary containing the 'name', 'matchType', 
+                and internal database 'key' (NameId). Returns an empty dictionary 
+                if the name is not found or the request fails.
         """
-        resp = requests.get(
-            f"{self.BASE}/Name/Search",
-            params={"name": name, "type": "wildcard", **self._params()},
-        )
-        resp.raise_for_status()
-        return resp.json()
+        try:
+            resp = requests.get(
+                f"{self.BASE}/Name/Search",
+                params={"name": name, "type": "exact", **self._params()},
+                timeout=10
+            )
+            resp.raise_for_status()
+            results = resp.json()
+            
+            if isinstance(results, list) and len(results) > 0:
+                first = results[0]
+                if "NameId" in first:
+                    return {
+                        "name": first.get("ScientificName", name),
+                        "matchType": "EXACT",
+                        "key": first.get("NameId")
+                    }
+        except Exception as e:
+            print(f"Tropicos Search Error: {e}")
+            
+        return {}
 
-    def synonyms(self, name: str):
+    def synonyms(self, name: str) -> list[dict]:
         """
-        Retrieve taxonomic synonyms for a given scientific name.
+        Retrieve a pipeline-standard list of taxonomic synonyms for a plant species.
 
-        Because Tropicos requires a 'NameId' to look up synonyms, this method 
-        performs a two-step process: it first calls `search()` to resolve the 
-        string name to an ID, and then hits the Synonyms endpoint.
+        Performs a two-step relational query: first resolving the string name to 
+        a Tropicos NameId, then querying the synonyms endpoint. Parses the nested 
+        JSON into the standard dictionary format expected by the aggregator.
 
         Args:
-            name (str): The scientific name to search for.
+            name (str): The scientific name of the plant.
 
         Returns:
-            list[dict]: A list of synonym records. Returns an empty list if the 
-                initial search fails, if no ID is found, or if the taxon has no 
-                listed synonyms.
+            list[dict]: A list of synonym dictionaries formatted for the pipeline 
+                (canonicalName, author, date, publishedIn, url).
         """
-        results = self.search(name)
-
-        # If Tropicos returns nothing or wrong structure → skip
-        if not isinstance(results, list) or len(results) == 0:
+        search_res = self.search(name)
+        if not search_res or "key" not in search_res:
+            return []
+            
+        name_id = search_res["key"]
+        try:
+            resp = requests.get(
+                f"{self.BASE}/Name/{name_id}/Synonyms",
+                params=self._params(),
+                timeout=10
+            )
+            resp.raise_for_status()
+            data = resp.json()
+            
+            if isinstance(data, dict) and data.get("Error"):
+                return []
+                
+            results = []
+            seen = set()
+            for item in data:
+                # Tropicos nests the actual synonym data under "SynonymName"
+                syn_info = item.get("SynonymName", {})
+                syn_name = syn_info.get("ScientificName")
+                
+                # Extract clean synonyms and prevent duplicates
+                if syn_name and syn_name.lower() not in seen:
+                    seen.add(syn_name.lower())
+                    
+                    syn_id = syn_info.get("NameId")
+                    url = f"https://www.tropicos.org/name/{syn_id}" if syn_id else ""
+                    
+                    results.append({
+                        "canonicalName": syn_name,
+                        "author": syn_info.get("Author", ""),
+                        "date": "", # Tropicos doesn't usually provide dates in this specific endpoint
+                        "publishedIn": "", 
+                        "url": url
+                    })
+            return results
+            
+        except Exception as e:
+            print(f"Tropicos Synonyms Error: {e}")
             return []
 
-        first = results[0]
-
-        # Tropicos sometimes returns error objects without NameId
-        name_id = first.get("NameId")
-        if not name_id:
-            return []
-
-        resp = requests.get(
-            f"{self.BASE}/Name/{name_id}/Synonyms",
-            params=self._params(),
-        )
-        resp.raise_for_status()
-
-        syns = resp.json()
-        if not isinstance(syns, list):
-            return []
-
-        return syns
-
-    def occurrences(self, name: str, limit: int = 20):
+    def occurrences(self, name: str, limit: int = 20) -> list[dict]:
         """
         Retrieve occurrence records for a specific taxon.
 
         Args:
-            name (str): The scientific name of the species.
+            name (str): The scientific name of the plant.
             limit (int, optional): Maximum records to return. Defaults to 20.
 
         Returns:
-            list: Always returns an empty list. The primary Tropicos Name API 
-                does not expose physical specimen occurrence data; it is strictly 
-                a nomenclatural and taxonomic database.
+            list: Always returns an empty list. The Tropicos Name API is strictly 
+                a nomenclatural database and does not expose physical occurrence 
+                data through these endpoints.
         """
         return []
