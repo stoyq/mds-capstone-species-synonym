@@ -150,12 +150,6 @@ class SymbiotaAPI(SpeciesAPI):
         resp = self._get("taxa/index.php", {"tid": accepted_tid})
         resp.raise_for_status()
 
-        # Let's print out whether the box actually exists in their code!
-        if 'id="synonymDiv"' in resp.text:
-            print(f"\nSUCCESS! Found synonym box for tid {accepted_tid} on {self.base}")
-        else:
-            print(f"\nWARNING: No synonym box found on the webpage for tid {accepted_tid} on {self.base}")
-
         syn_match = re.search(r'id="synonymDiv"[^>]*>(.*?)</div>', resp.text, re.DOTALL)
         if not syn_match: return []
 
@@ -272,4 +266,77 @@ class SymbiotaAPI(SpeciesAPI):
         try:
             return ET.fromstring(text)
         except ET.ParseError:
+            return []
+
+    # ---------------------------------------------------------
+    # Occurrences Logic & HTML Scraper
+    # ---------------------------------------------------------
+    def _scrape_occurrences_html(self, html_text: str, query_name: str, limit: int) -> list[dict]:
+        """
+        =======================================================================
+        [WARNING TO FUTURE PROJECT STAKEHOLDERS]
+        This is a fragile HTML scraper used as a 'last resort' safety net when 
+        a Symbiota portal (like MyCoPortal) disables its programmatic API and 
+        returns a raw visual webpage instead of JSON.
+
+        If the portal administrators redesign their website layout, change 
+        table class names, or restructure their HTML, THIS FUNCTION WILL FAIL. 
+        
+        It is intentionally designed with strict 'fail gracefully' mechanisms. 
+        If the layout changes, it will catch the error, print a warning to the 
+        terminal, and return an empty list `[]` to prevent the main data 
+        pipeline from crashing.
+        =======================================================================
+        """
+        try:
+            from bs4 import BeautifulSoup
+        except ImportError:
+            print("Scraper Warning: 'beautifulsoup4' is not installed. Skipping HTML scrape.")
+            return []
+
+        try:
+            soup = BeautifulSoup(html_text, 'html.parser')
+            records = []
+            
+            # Step 1: Locate the data table. (Graceful fail if missing)
+            occ_table = soup.find('table')
+            if not occ_table:
+                print(f"Scraper Warning ({self.base}): No data table found for '{query_name}'. Layout may have changed.")
+                return []
+                
+            # Step 2: Extract column headers. (Graceful fail if missing)
+            headers = [th.get_text(strip=True) for th in occ_table.find_all('th')]
+            if not headers:
+                print(f"Scraper Warning ({self.base}): Table headers missing. Layout may have changed.")
+                return []
+
+            # Step 3: Iterate through rows and map to headers
+            rows = occ_table.find_all('tr')
+            for row in rows[1:]: # Skip the header row
+                cols = row.find_all('td')
+                if not cols: continue
+                
+                record = {}
+                for i, col in enumerate(cols):
+                    if i < len(headers):
+                        raw_key = headers[i].lower()
+                        val = col.get_text(separator=" ", strip=True)
+                        record[raw_key] = val
+                        
+                        # CRITICAL: Artificially inject "scientificName" so the 
+                        # Streamlit prototype_pipe.py can recognize the occurrence!
+                        if "scientific name" in raw_key or "taxon" in raw_key or "name" in raw_key:
+                            record["scientificName"] = val
+                
+                records.append(record)
+                
+                # Enforce limit manually since the API URL limit was ignored by the server
+                if len(records) >= limit:
+                    break
+                    
+            return records
+            
+        except Exception as e:
+            # Catch-all graceful failure for entirely unexpected HTML anomalies
+            print(f"Scraper Warning ({self.base}): HTML parsing failed gracefully. Error: {e}")
             return []
