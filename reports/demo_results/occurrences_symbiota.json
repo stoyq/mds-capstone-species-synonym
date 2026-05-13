@@ -3,27 +3,7 @@
     "status": "success",
     "data": []
   },
-  "symbiota_sernec": {
-    "status": "success",
-    "data": []
-  },
-  "symbiota_neherbaria": {
-    "status": "success",
-    "data": []
-  },
-  "symbiota_cch2": {
-    "status": "success",
-    "data": []
-  },
-  "symbiota_midatlantic": {
-    "status": "success",
-    "data": []
-  },
-  "symbiota_swbiodiversity": {
-    "status": "success",
-    "data": []
-  },
-  "symbiota_bryophyte": {
+  "symbiota_lichen": {
     "status": "success",
     "data": []
   }

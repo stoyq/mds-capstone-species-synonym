@@ -1,10 +1,170 @@
 {
+  "col": {
+    "status": "success",
+    "data": []
+  },
+  "genbank": {
+    "status": "success",
+    "data": [
+      {
+        "scientificName": "Amanita muscaria",
+        "eventDate": "2026/04/15",
+        "decimalLatitude": null,
+        "decimalLongitude": null,
+        "verbatimLocality": "Amanita muscaria isolate MICH CIB A. H. Smith 8515 voucher MICH:189589 5.8S ribosomal RNA gene, partial sequence; internal transcribed spacer 2, complete sequence; and large subunit ribosomal RNA gene, partial sequence",
+        "top_3_images": [],
+        "source": "GenBank (NCBI)",
+        "occurrenceID": "https://www.ncbi.nlm.nih.gov/nuccore/PZ271429.1"
+      },
+      {
+        "scientificName": "Amanita muscaria",
+        "eventDate": "2026/04/15",
+        "decimalLatitude": null,
+        "decimalLongitude": null,
+        "verbatimLocality": "Amanita muscaria isolate MICH CIB voucher MICH:191089 5.8S ribosomal RNA gene, partial sequence; internal transcribed spacer 2, complete sequence; and large subunit ribosomal RNA gene, partial sequence",
+        "top_3_images": [],
+        "source": "GenBank (NCBI)",
+        "occurrenceID": "https://www.ncbi.nlm.nih.gov/nuccore/PZ271428.1"
+      },
+      {
+        "scientificName": "Amanita muscaria",
+        "eventDate": "2026/04/14",
+        "decimalLatitude": null,
+        "decimalLongitude": null,
+        "verbatimLocality": "Amanita muscaria isolate SAT-25-316-01 small subunit ribosomal RNA gene, partial sequence; internal transcribed spacer 1 and 5.8S ribosomal RNA gene, complete sequence; and internal transcribed spacer 2, partial sequence",
+        "top_3_images": [],
+        "source": "GenBank (NCBI)",
+        "occurrenceID": "https://www.ncbi.nlm.nih.gov/nuccore/PZ267451.1"
+      },
+      {
+        "scientificName": "Amanita muscaria",
+        "eventDate": "2026/03/31",
+        "decimalLatitude": null,
+        "decimalLongitude": null,
+        "verbatimLocality": "Amanita muscaria HYNK25593 genes for 18S rRNA, ITS1, 5.8S rRNA, ITS2 and 28S rRNA, partial and complete sequence",
+        "top_3_images": [],
+        "source": "GenBank (NCBI)",
+        "occurrenceID": "https://www.ncbi.nlm.nih.gov/nuccore/LC912536.1"
+      },
+      {
+        "scientificName": "Amanita muscaria",
+        "eventDate": "2026/02/18",
+        "decimalLatitude": null,
+        "decimalLongitude": null,
+        "verbatimLocality": "Amanita muscaria var. guessowii isolate OMDL iNat # 127002048 small subunit ribosomal RNA gene, partial sequence; internal transcribed spacer 1, 5.8S ribosomal RNA gene, and internal transcribed spacer 2, complete sequence; and large subunit ribosomal RNA gene, partial sequence",
+        "top_3_images": [],
+        "source": "GenBank (NCBI)",
+        "occurrenceID": "https://www.ncbi.nlm.nih.gov/nuccore/PP156344.1"
+      },
+      {
+        "scientificName": "Agaricus muscarius",
+        "eventDate": "2026/04/15",
+        "decimalLatitude": null,
+        "decimalLongitude": null,
+        "verbatimLocality": "Amanita muscaria isolate MICH CIB A. H. Smith 8515 voucher MICH:189589 5.8S ribosomal RNA gene, partial sequence; internal transcribed spacer 2, complete sequence; and large subunit ribosomal RNA gene, partial sequence",
+        "top_3_images": [],
+        "source": "GenBank (NCBI)",
+        "occurrenceID": "https://www.ncbi.nlm.nih.gov/nuccore/PZ271429.1"
+      },
+      {
+        "scientificName": "Agaricus muscarius",
+        "eventDate": "2026/04/15",
+        "decimalLatitude": null,
+        "decimalLongitude": null,
+        "verbatimLocality": "Amanita muscaria isolate MICH CIB voucher MICH:191089 5.8S ribosomal RNA gene, partial sequence; internal transcribed spacer 2, complete sequence; and large subunit ribosomal RNA gene, partial sequence",
+        "top_3_images": [],
+        "source": "GenBank (NCBI)",
+        "occurrenceID": "https://www.ncbi.nlm.nih.gov/nuccore/PZ271428.1"
+      },
+      {
+        "scientificName": "Agaricus muscarius",
+        "eventDate": "2026/04/14",
+        "decimalLatitude": null,
+        "decimalLongitude": null,
+        "verbatimLocality": "Amanita muscaria isolate SAT-25-316-01 small subunit ribosomal RNA gene, partial sequence; internal transcribed spacer 1 and 5.8S ribosomal RNA gene, complete sequence; and internal transcribed spacer 2, partial sequence",
+        "top_3_images": [],
+        "source": "GenBank (NCBI)",
+        "occurrenceID": "https://www.ncbi.nlm.nih.gov/nuccore/PZ267451.1"
+      },
+      {
+        "scientificName": "Agaricus muscarius",
+        "eventDate": "2026/03/31",
+        "decimalLatitude": null,
+        "decimalLongitude": null,
+        "verbatimLocality": "Amanita muscaria HYNK25593 genes for 18S rRNA, ITS1, 5.8S rRNA, ITS2 and 28S rRNA, partial and complete sequence",
+        "top_3_images": [],
+        "source": "GenBank (NCBI)",
+        "occurrenceID": "https://www.ncbi.nlm.nih.gov/nuccore/LC912536.1"
+      },
+      {
+        "scientificName": "Agaricus muscarius",
+        "eventDate": "2026/02/18",
+        "decimalLatitude": null,
+        "decimalLongitude": null,
+        "verbatimLocality": "Amanita muscaria var. guessowii isolate OMDL iNat # 127002048 small subunit ribosomal RNA gene, partial sequence; internal transcribed spacer 1, 5.8S ribosomal RNA gene, and internal transcribed spacer 2, complete sequence; and large subunit ribosomal RNA gene, partial sequence",
+        "top_3_images": [],
+        "source": "GenBank (NCBI)",
+        "occurrenceID": "https://www.ncbi.nlm.nih.gov/nuccore/PP156344.1"
+      }
+    ]
+  },
   "index_fungorum": {
     "status": "success",
     "data": []
   },
   "mushroomobs": {
     "status": "success",
-    "data": []
+    "data": [
+      {
+        "scientificName": "Amanita muscaria",
+        "eventDate": "2007-09-13",
+        "decimalLatitude": null,
+        "decimalLongitude": null,
+        "verbatimLocality": "Soldotna, Alaska, USA",
+        "top_3_images": [],
+        "source": "Mushroom Observer",
+        "occurrenceID": "https://mushroomobserver.org/4746"
+      },
+      {
+        "scientificName": "Amanita muscaria",
+        "eventDate": "2007-04-30",
+        "decimalLatitude": null,
+        "decimalLongitude": null,
+        "verbatimLocality": "Private Dairy Farm near Comboyne, New South Wales, Australia",
+        "top_3_images": [],
+        "source": "Mushroom Observer",
+        "occurrenceID": "https://mushroomobserver.org/7848"
+      },
+      {
+        "scientificName": "Amanita muscaria",
+        "eventDate": "2008-02-10",
+        "decimalLatitude": null,
+        "decimalLongitude": null,
+        "verbatimLocality": "South Island, New Zealand",
+        "top_3_images": [],
+        "source": "Mushroom Observer",
+        "occurrenceID": "https://mushroomobserver.org/11435"
+      },
+      {
+        "scientificName": "Amanita muscaria",
+        "eventDate": "2008-10-12",
+        "decimalLatitude": null,
+        "decimalLongitude": null,
+        "verbatimLocality": "Portland, Multnomah Co., Oregon, USA",
+        "top_3_images": [],
+        "source": "Mushroom Observer",
+        "occurrenceID": "https://mushroomobserver.org/12519"
+      },
+      {
+        "scientificName": "Amanita muscaria",
+        "eventDate": "2001-10-15",
+        "decimalLatitude": null,
+        "decimalLongitude": null,
+        "verbatimLocality": "Puy-de-D\u00f4me, Clermont-Ferrand, France",
+        "top_3_images": [],
+        "source": "Mushroom Observer",
+        "occurrenceID": "https://mushroomobserver.org/17390"
+      }
+    ]
   }
 }
