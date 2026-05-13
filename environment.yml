@@ -9,4 +9,6 @@ dependencies:
   - requests
   - python-dotenv
   - streamlit
+  - pytest
+  - beautifulsoup4
   - pip
