@@ -1,108 +1,127 @@
-# scripts/apis_pipe/genbank.py
-"""
-Simple GenBank (NCBI) client using E-utilities.
-Provides:
-- synonyms(name) -> dict{name: []}
-- occurrences(name, limit=20, offset=0) -> list[dict]
-Notes:
-- This is a lightweight wrapper around NCBI ESearch + ESummary.
-- For heavy use, use Biopython Entrez with an API key and email.
-"""
-
-import time
 import requests
-from typing import Dict, List, Optional
+from .base import SpeciesAPI
 
-NCBI_ESEARCH = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi"
-NCBI_ESUMMARY = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi"
+class GenBankAPI(SpeciesAPI):
+    """
+    Concrete implementation of the SpeciesAPI for GenBank (NCBI Entrez).
 
+    GenBank is the NIH genetic sequence database. Unlike taxonomic or 
+    observational databases, this client interacts exclusively with the 
+    NCBI E-utilities API to query the 'nucleotide' database. It bypasses 
+    the pipeline's synonym phase and strictly maps DNA/RNA sequence data 
+    into the standard occurrence dictionary format used by the aggregator.
+    """
 
-class GenBankAPI:
-    def __init__(self, email: Optional[str] = None, api_key: Optional[str] = None, timeout: int = 30):
-        self.email = email
-        self.api_key = api_key
-        self.timeout = timeout
-        self.db = "nucleotide"  # or 'nuccore' depending on needs
+    BASE_URL = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils"
 
-    def _esearch(self, term: str, retmax: int = 20, retstart: int = 0) -> List[str]:
-        params = {
-            "db": self.db,
-            "term": term,
-            "retmax": retmax,
-            "retstart": retstart,
-            "retmode": "json",
-        }
-        if self.api_key:
-            params["api_key"] = self.api_key
-        if self.email:
-            params["email"] = self.email
-
-        r = requests.get(NCBI_ESEARCH, params=params, timeout=self.timeout)
-        r.raise_for_status()
-        data = r.json()
-        ids = data.get("esearchresult", {}).get("idlist", [])
-        return ids
-
-    def _esummary(self, ids: List[str]) -> List[dict]:
-        if not ids:
-            return []
-        params = {
-            "db": self.db,
-            "id": ",".join(ids),
-            "retmode": "json",
-        }
-        if self.api_key:
-            params["api_key"] = self.api_key
-        r = requests.get(NCBI_ESUMMARY, params=params, timeout=self.timeout)
-        r.raise_for_status()
-        data = r.json()
-        result = []
-        for uid, item in (data.get("result", {}) or {}).items():
-            if uid == "uids":
-                continue
-            result.append(item)
-        return result
-
-    def synonyms(self, name: str) -> Dict[str, List]:
+    def search(self, name: str) -> dict:
         """
-        Return a dict mapping found names to empty lists (same shape as other synonym clients).
-        GenBank is sequence-centric; we treat exact name matches as 'synonyms' for UI purposes.
+        Satisfies the SpeciesAPI abstract base class requirement.
+
+        Because GenBank is used strictly as a genetic occurrence database in 
+        this pipeline rather than a primary taxonomic backbone, this method 
+        safely returns an empty dictionary.
+
+        Args:
+            name (str): The scientific name of the taxon (unused).
+
+        Returns:
+            dict: Always returns an empty dictionary.
         """
+        return {}
+
+    def synonyms(self, name: str) -> list[dict]:
+        """
+        Satisfies the SpeciesAPI abstract base class requirement.
+
+        GenBank records genetic sequences, not historical taxonomic aliases. 
+        Therefore, this client opts out of the pipeline's synonym-gathering phase.
+
+        Args:
+            name (str): The scientific name to query.
+
+        Returns:
+            list[dict]: Always returns an empty list.
+        """
+        return []
+
+    def occurrences(self, name: str, limit: int = 10) -> list[dict]:
+        """
+        Retrieve genetic sequences mapped to the pipeline's occurrence standard.
+
+        This method executes a required two-step query against the NCBI API:
+        1. Calls 'esearch.fcgi' to retrieve internal UIDs for the given taxon.
+        2. Calls 'esummary.fcgi' to fetch the rich metadata for those UIDs.
+
+        It parses the results into the standard Darwin Core-like dictionary format, 
+        using the sequence title as the 'locality' and constructing a direct 
+        hyperlink to the physical DNA sequence record on the NCBI website.
+
+        Args:
+            name (str): The scientific name of the organism (e.g., 'Amanita muscaria').
+            limit (int, optional): The maximum number of genetic sequences to 
+                retrieve. Defaults to 10 to respect API rate limits.
+
+        Returns:
+            list[dict]: A list of occurrence dictionaries. Each dictionary contains 
+                'scientificName', 'eventDate', 'verbatimLocality' (sequence title), 
+                'source', and 'occurrenceID' (URL to the NCBI record).
+        """
+        results = []
         try:
-            ids = self._esearch(name, retmax=10)
-            if not ids:
-                return {name: []}
-            summaries = self._esummary(ids)
-            names = set()
-            for s in summaries:
-                title = s.get("title") or s.get("caption") or ""
-                if title:
-                    names.add(title)
-            # ensure query present
-            names.add(name)
-            return {n: [] for n in sorted(names)}
-        except Exception:
-            # On error, return the query as the only name (keeps UI stable)
-            return {name: []}
-
-    def occurrences(self, name: str, limit: int = 20, offset: int = 0) -> List[dict]:
-        """
-        Return a list of occurrence-like dicts derived from GenBank summaries.
-        Each dict will include at least 'accession', 'title', 'uid', and 'source' keys.
-        """
-        try:
-            ids = self._esearch(name, retmax=limit, retstart=offset)
-            summaries = self._esummary(ids)
-            records = []
-            for s in summaries:
-                rec = {
-                    "uid": s.get("uid"),
-                    "accession": s.get("accessionversion") or s.get("caption"),
-                    "title": s.get("title"),
-                    "source": "genbank",
-                    "database": self.db,
-                }
-                records.append(rec)
-            return records
-        except Exception:
-            return []
+            # 1. Search the Nucleotide database for the organism
+            search_url = f"{self.BASE_URL}/esearch.fcgi"
+            search_params = {
+                "db": "nucleotide", 
+                "term": f"{name}[Organism]", 
+                "retmode": "json", 
+                "retmax": limit
+            }
+            search_resp = requests.get(search_url, params=search_params, timeout=10)
+            search_resp.raise_for_status()
+            search_data = search_resp.json()
+            
+            id_list = search_data.get("esearchresult", {}).get("idlist", [])
+            if not id_list:
+                return []
+            
+            # 2. Fetch the metadata summary for those specific sequence IDs
+            sum_url = f"{self.BASE_URL}/esummary.fcgi"
+            sum_params = {
+                "db": "nucleotide", 
+                "id": ",".join(id_list), 
+                "retmode": "json"
+            }
+            sum_resp = requests.get(sum_url, params=sum_params, timeout=10)
+            sum_resp.raise_for_status()
+            sum_data = sum_resp.json()
+            
+            records = sum_data.get("result", {})
+            
+            # 3. Format strictly to the pipeline standard
+            for uid in id_list:
+                if uid in records:
+                    rec = records[uid]
+                    
+                    # Construct a direct URL to the NCBI sequence page
+                    accession = rec.get("accessionversion", uid)
+                    url = f"https://www.ncbi.nlm.nih.gov/nuccore/{accession}"
+                    
+                    results.append({
+                        "scientificName": name,
+                        "eventDate": rec.get("updatedate", ""),
+                        "decimalLatitude": None,
+                        "decimalLongitude": None,
+                        # We use the sequence title as the "locality" so the UI has text to display
+                        "verbatimLocality": rec.get("title", "Genetic Sequence"),
+                        "top_3_images": [], # DNA doesn't have field photos!
+                        "source": "GenBank (NCBI)",
+                        "occurrenceID": url
+                    })
+                    
+        except requests.RequestException as e:
+            print(f"GenBank API Network Error: {e}")
+        except Exception as e:
+            print(f"GenBank Parsing Error: {e}")
+            
+        return results
