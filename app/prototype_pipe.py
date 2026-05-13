@@ -49,7 +49,7 @@ source_labels = {
     "mushroomobs": "Mushroom Observer"
 }
 
-with st.expander("Advanced filters (Source Databases)", expanded=True):
+with st.expander("Advanced filters (Source Databases)", expanded=False):
     selected_labels = []
     
     # Create three neat columns for our toggles
@@ -135,15 +135,26 @@ if query:
 
             # --- 3. PROCESS THE JSON PAYLOAD ---
             
+            official_accepted_name = None # <--- NEW: Track the true accepted name
+
             # A. Process Official Synonyms
             for s in syn_data.get("official", []):
                 if isinstance(s, dict) and "error" not in s:
                     nm_lower = register_name(s.get("name"))
+                    
+                    # The first valid name from the official backbone is our Accepted Name!
+                    if nm_lower and not official_accepted_name:
+                        official_accepted_name = nm_lower
+
                     # Try to match the official source text back to our toggles (e.g. GBIF)
                     src_str = s.get("source", "").lower()
                     for active_src in selected_sources:
                         if active_src.lower() in src_str or source_labels.get(active_src, "").lower() in src_str:
                             if nm_lower: source_names_found[active_src].add(nm_lower)
+
+            # Fallback just in case the official backbone failed
+            if not official_accepted_name:
+                official_accepted_name = query_clean.lower()
 
             # B. Process Symbiota Synonyms
             for src, records in syn_data.get("symbiota", {}).items():
@@ -182,11 +193,10 @@ if query:
                         if raw_name: register_name(raw_name, src)
 
 
-        # --- 4. BUILD THE UI TABLE OR FALLBACK ---
+        # --- 4. BUILD THE SPLIT UI TABLES OR FALLBACK ---
         
-        # If we found literally nothing (no names, no checkmarks anywhere)
+        # If we found literally nothing
         if len(unique_names) == 1 and all(len(s) == 0 for s in source_names_found.values()):
-            
             suggestions = fuzzy_search(query)
             
             if not suggestions:
@@ -200,42 +210,62 @@ if query:
                         st.session_state.pending_query = suggestion
                         st.rerun()
         else:
-            # Build the Checkmark Matrix rows
-            rows = []
+            # --- NEW: Separate the rows into Accepted vs Synonyms ---
+            accepted_rows = []
+            synonym_rows = []
+
             for name in unique_names:
                 name_lower = name.lower()
-                is_query = (name_lower == query_clean.lower())
                 display_name = display_name_for(display_names_map.get(name_lower, name))
                 
                 checks = {
-                    label: (
-                        "✓" if name_lower in source_names_found.get(src, set()) else ""
-                    )
+                    label: ("✓" if name_lower in source_names_found.get(src, set()) else "")
                     for src, label in source_labels.items() if label in selected_labels
                 }
                 
                 count = sum(1 for v in checks.values() if v)
-                rows.append({
+                
+                row_data = {
                     "Name": display_name,
                     **checks,
-                    "_count": count,
-                    "_is_query": is_query,
-                })
+                    "_count": count
+                }
 
-            rows.sort(key=lambda r: (not r.pop("_is_query"), -r.pop("_count")))
-            df = pd.DataFrame(rows)
+                if name_lower == official_accepted_name:
+                    accepted_rows.append(row_data)
+                else:
+                    synonym_rows.append(row_data)
 
-            def bold_query_row(row):
-                style = "font-weight: bold" if row.name == 0 else ""
-                return [style] * len(row)
+            # Sort the synonym rows by how many databases use them
+            synonym_rows.sort(key=lambda r: -r.pop("_count"))
+            for r in accepted_rows: r.pop("_count", None) # clean up the hidden column
 
+            # Define column configurations
             col_config = {"Name": st.column_config.TextColumn(width="large")}
             for label in selected_labels:
                 col_config[label] = st.column_config.TextColumn(width="small")
 
-            st.dataframe(
-                df.style.apply(bold_query_row, axis=1),
-                hide_index=True,
-                width="stretch",
-                column_config=col_config,
-            )
+            # Render Accepted Name Table
+            st.markdown("### Accepted Species Name")
+            if accepted_rows:
+                df_acc = pd.DataFrame(accepted_rows)
+                # Highlight the accepted name row
+                st.dataframe(
+                    df_acc,
+                    hide_index=True,
+                    width="stretch",
+                    column_config=col_config,
+                )
+            
+            # Render Synonyms Table
+            if synonym_rows:
+                st.markdown("### Known Synonyms & Aliases")
+                df_syn = pd.DataFrame(synonym_rows)
+                st.dataframe(
+                    df_syn,
+                    hide_index=True,
+                    width="stretch",
+                    column_config=col_config,
+                )
+            else:
+                st.info("No historical synonyms found for this species.")
