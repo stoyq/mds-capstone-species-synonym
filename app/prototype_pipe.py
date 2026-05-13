@@ -4,11 +4,10 @@ prototype_pipe.py — Streamlit app for species synonym search
 import streamlit as st
 import pandas as pd
 import re
+import json
 
-# Import your core pipeline modules
-from scripts.apis_pipe.call_apis import _make_clients
-from scripts.core.synonyms import SynonymEngine
-from scripts.core.aggregator import SpeciesAggregator
+# --- NEW: Import the single, unified backend orchestrator ---
+from scripts.apis_pipe.call_apis import call_apis
 from scripts.utils.fuzzy_search import fuzzy_search
 
 st.set_page_config(page_title="Species Name Synonym Search", layout="wide")
@@ -24,7 +23,7 @@ query = st.text_input(
     key="query_input" 
 )
 
-# Full list of sources (Removed the broken "Symbiota Portals" info page)
+# Full list of sources
 source_labels = {
     # GBIF
     "gbif": "GBIF",
@@ -50,11 +49,30 @@ source_labels = {
     "mushroomobs": "Mushroom Observer"
 }
 
-with st.expander("Advanced filters"):
-    st.write("Sources to query")
-    selected_labels = [
-        label for label in source_labels.values() if st.checkbox(label, value=True)
-    ]
+with st.expander("Advanced filters (Source Databases)", expanded=True):
+    selected_labels = []
+    
+    # Create three neat columns for our toggles
+    col1, col2, col3 = st.columns(3)
+
+    with col1:
+        st.markdown("### 🌍 Global Backbone")
+        if st.checkbox(source_labels["gbif"], value=True):
+            selected_labels.append(source_labels["gbif"])
+
+    with col2:
+        st.markdown("### 🌿 Symbiota Portals")
+        for key, label in source_labels.items():
+            if key.startswith("symbiota_"):
+                if st.checkbox(label, value=True):
+                    selected_labels.append(label)
+
+    with col3:
+        st.markdown("### 🔬 Independent APIs")
+        independent_keys = ["col", "tropicos", "index_fungorum", "genbank", "mushroomobs"]
+        for key in independent_keys:
+            if st.checkbox(source_labels[key], value=True):
+                selected_labels.append(source_labels[key])
 
 selected_sources = [
     src for src, label in source_labels.items() if label in selected_labels
@@ -72,7 +90,7 @@ def clean_occurrence_name(name: str) -> str:
     # 1. Strip out subspecies, varieties, and forms (and everything after them)
     name = re.sub(r'\b(var\.|subsp\.|ssp\.|f\.|fo\.).*', '', name, flags=re.IGNORECASE)
     
-    # 2. Grab only the first two words (this naturally drops authors like 'Macbride, 1922')
+    # 2. Grab only the first two words
     words = name.split()
     if len(words) >= 2:
         return f"{words[0]} {words[1]}"
@@ -83,132 +101,90 @@ if query:
     if not selected_sources:
         st.warning("Select at least one source to query.")
     else:
-        with st.spinner("Resolving taxonomy and querying all sources..."):
-            clients = _make_clients()
+        with st.spinner("Executing centralized pipeline (fetching synonyms & occurrences)..."):
             
-            # 1. Get authoritative synonyms using the new Engine
-            syn_engine = SynonymEngine(
-                clients.get("gbif"), 
-                clients.get("tropicos"), 
-                clients.get("index_fungorum"), 
-                clients.get("col")
-            )
+            # --- 1. CALL THE MASTER BACKEND ---
+            raw_json = call_apis(query=query, sources=selected_sources, limit=20)
+            master_data = json.loads(raw_json)
             
-            try:
-                synonyms_data = syn_engine.get_synonyms(query)
-            except Exception as e:
-                st.error(f"Error fetching synonyms: {e}")
-                synonyms_data = []
+            syn_data = master_data.get("synonyms", {})
+            occ_data = master_data.get("occurrences", {})
 
-            # Initialize master lists for the table rows
-            unique_names = [query]
-            seen_lower = {query.lower()}
-            display_names_map = {query.lower(): query}
+            # --- 2. SETUP TRACKING LISTS ---
+            query_clean = clean_occurrence_name(query) or query
+            unique_names = [query_clean]
+            seen_lower = {query_clean.lower()}
+            display_names_map = {query_clean.lower(): query_clean}
             
-            for s in synonyms_data:
-                name = s.get("name")
-                if name and name.lower() not in seen_lower:
-                    seen_lower.add(name.lower())
-                    unique_names.append(name)
-                    display_names_map[name.lower()] = name
-            
-            # 2. Use Aggregator to check which occurrence databases have these names
-            agg = SpeciesAggregator(clients=clients)
-            syns_only = [n for n in unique_names if n.lower() != query.lower()]
-            occ_results = agg.occurrences(name=query, synonyms=syns_only, apis=selected_sources)
-            
-            # 3. Map names and dynamically add cleanly discovered ones
             source_names_found = {src: set() for src in selected_sources}
-            
-            for src in selected_sources:
-                client = clients.get(src)
+
+            def register_name(raw_nm, src_key=None):
+                """Helper to clean, track, and map names to their sources."""
+                clean_nm = clean_occurrence_name(raw_nm)
+                if not clean_nm: return None
+                nm_lower = clean_nm.lower()
                 
-                # --- Display API Warnings in the App ---
-                raw_occ = occ_results.get(src, {})
+                if nm_lower not in seen_lower:
+                    seen_lower.add(nm_lower)
+                    unique_names.append(clean_nm)
+                    display_names_map[nm_lower] = clean_nm
+                    
+                if src_key and src_key in source_names_found:
+                    source_names_found[src_key].add(nm_lower)
+                return nm_lower
+
+            # --- 3. PROCESS THE JSON PAYLOAD ---
+            
+            # A. Process Official Synonyms
+            for s in syn_data.get("official", []):
+                if isinstance(s, dict) and "error" not in s:
+                    nm_lower = register_name(s.get("name"))
+                    # Try to match the official source text back to our toggles (e.g. GBIF)
+                    src_str = s.get("source", "").lower()
+                    for active_src in selected_sources:
+                        if active_src.lower() in src_str or source_labels.get(active_src, "").lower() in src_str:
+                            if nm_lower: source_names_found[active_src].add(nm_lower)
+
+            # B. Process Symbiota Synonyms
+            for src, records in syn_data.get("symbiota", {}).items():
+                if src in selected_sources:
+                    for rec in records:
+                        if isinstance(rec, dict) and "error" not in rec:
+                            register_name(rec.get("canonicalName"), src)
+
+            # C. Process Independent Synonyms
+            for src, records in syn_data.get("independent", {}).items():
+                if src in selected_sources:
+                    for rec in records:
+                        if isinstance(rec, dict) and "error" not in rec:
+                            register_name(rec.get("canonicalName"), src)
+
+            # D. Process Occurrences & Warnings
+            for src in selected_sources:
+                raw_occ = occ_data.get(src, {})
+                
+                # Check for UI warnings generated by the Aggregator
                 if isinstance(raw_occ, dict):
                     if raw_occ.get("status") == "warning":
-                        st.warning(raw_occ.get("message"))
+                        st.warning(f"{source_labels.get(src)}: {raw_occ.get('message')}")
                     elif raw_occ.get("status") == "error":
-                        st.error(raw_occ.get("message"))
-                
-                # Check A: Did the SynonymEngine explicitly supply this?
-                for s in synonyms_data:
-                    if s.get("source", "").lower() in [src.lower(), source_labels.get(src, "").lower()]:
-                        source_names_found[src].add(s.get("name", "").lower())
-
-                # Check B: Check the client's native .synonyms() method
-                if client and hasattr(client, "synonyms"):
-                    try:
-                        res = client.synonyms(query)
-                        names_to_add = []
-                        if isinstance(res, dict):
-                            names_to_add = list(res.keys())
-                        elif isinstance(res, list):
-                            for item in res:
-                                if isinstance(item, dict):
-                                    nm = item.get("canonicalName") or item.get("name") or item.get("NameText")
-                                    if nm: names_to_add.append(nm)
-                                elif isinstance(item, str):
-                                    names_to_add.append(item)
-                        
-                        for nm in names_to_add:
-                            clean_nm = clean_occurrence_name(nm)
-                            if not clean_nm: continue
-                            
-                            nm_lower = clean_nm.lower()
-                            source_names_found[src].add(nm_lower)
-                            
-                            # If GenBank/MO has a clean new name, create a row for it
-                            if nm_lower not in seen_lower:
-                                seen_lower.add(nm_lower)
-                                unique_names.append(clean_nm)
-                                display_names_map[nm_lower] = clean_nm
-                    except:
-                        pass
-                
-                # Check C: Check Occurrence Data using the Cleaner
-                if isinstance(raw_occ, dict) and "data" in raw_occ:
-                    records = raw_occ["data"]
+                        st.error(f"{source_labels.get(src)}: {raw_occ.get('message')}")
+                    records = raw_occ.get("data", [])
                 else:
                     records = raw_occ if isinstance(raw_occ, list) else []
 
-                if isinstance(records, list) and len(records) > 0:
-                    source_names_found[src].add(query.lower()) 
+                # Extract names from occurrences
+                if records and len(records) > 0:
+                    source_names_found[src].add(query_clean.lower()) # Give credit for query
                     
                     for rec in records:
-                        raw_name = rec.get("scientificName") or rec.get("name") or rec.get("canonicalName") or ""
-                        
-                        # Clean the garbage off the name before we process it!
-                        clean_name = clean_occurrence_name(raw_name)
-                        if not clean_name: continue
-                        
-                        nm_lower = clean_name.lower()
-                        source_names_found[src].add(nm_lower)
-                        
-                        # Match clean occurrence names to our synonym list
-                        matched = False
-                        for known_name in unique_names:
-                            if known_name.lower() == nm_lower: 
-                                source_names_found[src].add(known_name.lower())
-                                matched = True
-                                break
-                        
-                        # Add completely novel clean names from occurrences as new rows
-                        if not matched and nm_lower not in seen_lower:
-                            seen_lower.add(nm_lower)
-                            unique_names.append(clean_name)
-                            display_names_map[nm_lower] = clean_name
+                        raw_name = rec.get("scientificName") or rec.get("name") or rec.get("canonicalName")
+                        if raw_name: register_name(raw_name, src)
 
-                # Check D: Fallback for exact query using search()
-                if query.lower() not in source_names_found[src] and client and hasattr(client, "search"):
-                    try:
-                        res = client.search(query)
-                        if res is not None and (not isinstance(res, list) or len(res) > 0): 
-                            source_names_found[src].add(query.lower())
-                    except:
-                        pass
 
-        # 4. Build the UI Table or Trigger Fuzzy Search
+        # --- 4. BUILD THE UI TABLE OR FALLBACK ---
+        
+        # If we found literally nothing (no names, no checkmarks anywhere)
         if len(unique_names) == 1 and all(len(s) == 0 for s in source_names_found.values()):
             
             suggestions = fuzzy_search(query)
@@ -224,10 +200,11 @@ if query:
                         st.session_state.pending_query = suggestion
                         st.rerun()
         else:
+            # Build the Checkmark Matrix rows
             rows = []
             for name in unique_names:
                 name_lower = name.lower()
-                is_query = (name_lower == query.lower())
+                is_query = (name_lower == query_clean.lower())
                 display_name = display_name_for(display_names_map.get(name_lower, name))
                 
                 checks = {
