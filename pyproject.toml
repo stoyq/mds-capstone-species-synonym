@@ -13,3 +13,4 @@ include = ["scripts*"]
 
 [tool.pytest.ini_options]
 pythonpath = [".", "tests/APIs"]
+addopts = "--import-mode=importlib"
