@@ -253,18 +253,27 @@ class SpeciesAPI(ABC):
     def _format_synonym(
         self,
         name: str,
-        author: str = "U",
-        publication_year: str = "U",
-        publication_name: str = "U",
-        api_link: str = "U",
+        author: str = "",
+        publication_year: str = "",
+        publication_name: str = "",
+        api_link: str = "",
+        api_name: str = "",
+        kingdom: str = "",
+        phylum: str = "",
+        taxon_class: str = "",
+        family: str = "",
+        subfamily: str = "",
+        api_internal_id: str = "",
+        status: str = "Synonym",
+        source_name: str = "",
     ) -> dict:
         """
-        Construct a pipeline-standard synonym record.
+        Construct a pipeline-standard table row.
 
         Parameters
         ----------
         name : str
-            The scientific name.
+            Full scientific name; split into ``genus`` and ``species`` in the output.
         author : str, optional
             Authorship string (e.g. ``"(L.) Lam."``).
         publication_year : str, optional
@@ -273,19 +282,42 @@ class SpeciesAPI(ABC):
             Full publication citation string.
         api_link : str, optional
             Direct URL to the taxon record in the source database.
+        api_name : str, optional
+            Short name of the source API (e.g. ``"GBIF"``).
+        kingdom : str, optional
+        phylum : str, optional
+        taxon_class : str, optional
+            Maps to the ``class`` column (``class`` is a Python keyword).
+        family : str, optional
+        subfamily : str, optional
+        api_internal_id : str, optional
+            Source-internal identifier for the taxon.
+        status : str, optional
+            Taxonomic status (e.g. ``"Synonym"``, ``"Accepted"``).
+        source_name : str, optional
 
         Returns
         -------
         dict
-            A record with keys ``name``, ``author``, ``publication_year``,
-            ``publication_name``, and ``api_link``.
+            A record with keys matching the pipeline table schema.
         """
+        sci_parts = name.split(" ", 1)
         return {
-            "name": name,
+            "api_name": api_name,
+            "kingdom": kingdom,
+            "phylum": phylum,
+            "class": taxon_class,
+            "family": family,
+            "subfamily": subfamily,
+            "genus": sci_parts[0] if sci_parts else "",
+            "species": sci_parts[1] if len(sci_parts) > 1 else "",
+            "api_internal_id": api_internal_id,
             "author": author,
-            "publication_year": publication_year,
             "publication_name": publication_name,
+            "publication_year": publication_year,
             "api_link": api_link,
+            "status": status,
+            "source_name": source_name,
         }
 
     # def _deduplicate_synonyms(

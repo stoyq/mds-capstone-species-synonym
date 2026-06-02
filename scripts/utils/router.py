@@ -13,35 +13,36 @@ of databases to search for that kingdom.
 from scripts.APIs_pipe.base import SpeciesAPI
 
 ANIMALIA_APIS: list[str] = [
-    "gbif",
-    "col",
-    "genbank",
+    # "gbif",
+    # "col",
+    # "genbank",
+    "ebird",
 ]
 
 PLANTAE_APIS: list[str] = [
-    "gbif",
-    "col",
-    "genbank",
-    "tropicos",
-    "symbiota_bryophyte",
-    "symbiota_cch2",
-    "symbiota_sernec",
-    "symbiota_nansh",
-    "symbiota_swbiodiversity",
-    "symbiota_macroalgae",
-    "symbiota_pterido",
-    "symbiota_neherbaria",
-    "symbiota_midatlantic",
+    # "gbif",
+    # "col",
+    # "genbank",
+    # "tropicos",
+    # "symbiota_bryophyte",
+    # "symbiota_cch2",
+    # "symbiota_sernec",
+    # "symbiota_nansh",
+    # "symbiota_swbiodiversity",
+    # "symbiota_macroalgae",
+    # "symbiota_pterido",
+    # "symbiota_neherbaria",
+    # "symbiota_midatlantic",
 ]
 
 FUNGI_APIS: list[str] = [
-    "gbif",
-    "col",
-    "genbank",
-    "index_fungorum",
-    "mushroomobs",
-    "symbiota_mycoportal",
-    "symbiota_lichen",
+    # "gbif",
+    # "col",
+    # "genbank",
+    # "index_fungorum",
+    # "mushroomobs",
+    # "symbiota_mycoportal",
+    # "symbiota_lichen",
 ]
 
 _KINGDOM_MAP: dict[str, list[str]] = {

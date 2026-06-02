@@ -21,6 +21,7 @@ if str(_PROJECT_ROOT) not in sys.path:
 from scripts.utils.normalize_strings import normalize_scientific_name  # noqa: E402
 from scripts.utils.router import ANIMALIA_APIS, PLANTAE_APIS, FUNGI_APIS, TaxonRouter  # noqa: E402
 from scripts.APIs_pipe.gbif import GBIFAPI  # noqa: E402
+from scripts.APIs_pipe.ebird import eBirdAPI  # noqa: E402
 from prototype_master_views import view_table, view_timeline, view_node, view_taxonomy, view_debug
 
 # ── CLI flags ─────────────────────────────────────────────────────────────────
@@ -30,8 +31,7 @@ _parser.add_argument("--debug", action="store_true", default=False)
 _cli_args, _ = _parser.parse_known_args()
 
 # ── Search toggle ─────────────────────────────────────────────────────────────
-# Flip to False once the real API pipeline is ready.
-USE_MOCK_DATA: bool = True
+USE_MOCK_DATA: bool = False
 
 # ── Paths ─────────────────────────────────────────────────────────────────────
 _APP_DIR = Path(__file__).parent
@@ -45,6 +45,7 @@ _API_LABELS: dict[str, str] = {
     "gbif":                   "GBIF",
     "col":                    "COL",
     "genbank":                "GenBank",
+    "ebird":                  "eBird",
     "tropicos":               "Tropicos",
     "index_fungorum":         "Index Fungorum",
     "mushroomobs":            "Mushroom Observer",
@@ -65,6 +66,11 @@ _API_LABELS: dict[str, str] = {
 @st.cache_resource
 def _get_router() -> TaxonRouter:
     return TaxonRouter(gbif_client=GBIFAPI())
+
+
+@st.cache_resource
+def _get_ebird() -> eBirdAPI:
+    return eBirdAPI()
 
 
 # ── Search helpers ────────────────────────────────────────────────────────────
@@ -109,18 +115,15 @@ def _mock_search(query: str, **kwargs) -> pd.DataFrame:
 
 
 def _live_search(query: str, **kwargs) -> pd.DataFrame:
-    """Call the real API pipeline and return aggregated results.
-
-    TODO: replace the stub below once the frontend pipeline is ready.
-    Suggested wiring:
-        from scripts.APIs.GBIF import get_gbif_synonyms
-        ...
-        return aggregated_dataframe
-    """
-    raise SearchError(
-        "Live search is not yet implemented. "
-        "Set USE_MOCK_DATA = True or implement _live_search()."
-    )
+    """Query eBird and return a DataFrame matching the pipeline table schema."""
+    api = _get_ebird()
+    rows = api.get_synonyms(query)
+    if not rows:
+        raise SearchError(
+            f"'{query}' was not found in the eBird taxonomy. "
+            "eBird covers birds only — try a bird species scientific name."
+        )
+    return pd.DataFrame(rows)
 
 
 def run_search(query: str, **kwargs) -> pd.DataFrame:
@@ -227,10 +230,10 @@ with left_col:
             )
             search_btn = st.form_submit_button("Search", width="stretch", type="primary")
 
-        with st.expander("Advanced options", expanded=False, key="advanced_options"):
+        with st.expander("Advanced options", expanded=False):
             use_routing = st.checkbox(
                 "Choose databases based on kingdom",
-                value=True,
+                value=False,
                 key="use_kingdom_routing",
                 help="Powered by GBIF. Automatically selects databases based on the kingdom of the species you search for.",
             )
@@ -258,7 +261,7 @@ with left_col:
 
         # Step 1: determine which databases to search.
         try:
-            if st.session_state.get("use_kingdom_routing", True):
+            if st.session_state.get("use_kingdom_routing", False):
                 selected_sources = _get_router().route(query)
                 st.session_state["_pending_source_updates"] = {
                     f"source_{key}": key in selected_sources for key in _ALL_APIS
