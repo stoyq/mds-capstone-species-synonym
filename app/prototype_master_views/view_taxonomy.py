@@ -23,7 +23,7 @@ import streamlit as st
 
 # Taxonomic ranks in display order.
 # Any rank that is absent from the DataFrame or entirely empty is suppressed.
-_RANKS = ["Kingdom", "Phylum", "Class", "Order", "Family", "Subfamily", "Genus", "Species"]
+_RANKS = ["kingdom", "phylum", "class", "order", "family", "subfamily", "genus", "species"]
 
 
 # ── Data helpers ──────────────────────────────────────────────────────────────
@@ -34,8 +34,8 @@ def _pick_reference_row(group: pd.DataFrame) -> pd.Series:
     Prefers the row marked "Accepted" in GBIF Accepted Status; falls back to
     the first row when that column is absent or has no Accepted entry.
     """
-    if "GBIF Accepted Status" in group.columns:
-        accepted = group[group["GBIF Accepted Status"] == "Accepted"]
+    if "status" in group.columns:
+        accepted = group[group["status"] == "Accepted"]
         if not accepted.empty:
             return accepted.iloc[0]
     return group.iloc[0]
@@ -48,7 +48,7 @@ def _build_taxonomy_df(df: pd.DataFrame) -> pd.DataFrame:
     Ranks absent from the data or entirely blank are excluded.
     """
     rows: list[dict] = []
-    for source, group in df.groupby("Source Name", sort=False):
+    for source, group in df.groupby("api_name", sort=False):
         ref = _pick_reference_row(group)
         row: dict = {"Source": str(source)}
         for rank in _RANKS:
@@ -69,9 +69,9 @@ def _build_taxonomy_df(df: pd.DataFrame) -> pd.DataFrame:
 def _synonym_counts(df: pd.DataFrame) -> dict[str, int]:
     """Return the number of synonym rows per source."""
     counts: dict[str, int] = {}
-    for source, group in df.groupby("Source Name", sort=False):
-        if "GBIF Accepted Status" in group.columns:
-            counts[str(source)] = int((group["GBIF Accepted Status"] == "Synonym").sum())
+    for source, group in df.groupby("api_name", sort=False):
+        if "status" in group.columns:
+            counts[str(source)] = int((group["status"] == "Synonym").sum())
         else:
             # No status column — treat every row beyond the first as a synonym
             counts[str(source)] = max(0, len(group) - 1)
@@ -100,8 +100,8 @@ def render() -> None:
         st.info("Run a search to populate this view.")
         return
 
-    if "Source Name" not in df.columns:
-        st.error("Search results are missing the 'Source Name' column.")
+    if "api_name" not in df.columns:
+        st.error("Search results are missing the 'api_name' column.")
         return
 
     taxonomy_df  = _build_taxonomy_df(df)

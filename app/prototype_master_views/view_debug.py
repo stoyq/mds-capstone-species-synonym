@@ -28,6 +28,6 @@ def render() -> None:
         df,
         width="stretch",
         column_config={
-            "Source Link": st.column_config.LinkColumn("Source Link"),
+            "api_link": st.column_config.LinkColumn("api_link"),
         },
     )

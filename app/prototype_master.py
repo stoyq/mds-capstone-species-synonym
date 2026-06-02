@@ -18,7 +18,7 @@ _PROJECT_ROOT = Path(__file__).parent.parent
 if str(_PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(_PROJECT_ROOT))
 
-from scripts.utils.normalize_query_string import normalize_query_string  # noqa: E402
+from scripts.utils.normalize_strings import normalize_scientific_name  # noqa: E402
 from scripts.utils.router import ANIMALIA_APIS, PLANTAE_APIS, FUNGI_APIS, TaxonRouter  # noqa: E402
 from scripts.APIs_pipe.gbif import GBIFAPI  # noqa: E402
 from prototype_master_views import view_table, view_timeline, view_node, view_taxonomy, view_debug
@@ -75,12 +75,12 @@ class SearchError(ValueError):
 def _query_to_filename(query: str) -> str:
     """Convert a query string to the snake_case filename used in file names.
 
-    Uses normalize_query_string for whitespace/casing, then converts to filename format.
+    Uses normalize_strings for whitespace/casing, then converts to filename format.
 
     'Amanita muscaria'  →  'amanita_muscaria'
     ' AMANITA  MUSCARIA '  →  'amanita_muscaria'
     """
-    normalized = normalize_query_string(query)           # strip, collapse whitespace, capitalize first
+    normalized = normalize_scientific_name(query)           # strip, collapse whitespace, capitalize first
     filename = normalized.lower().replace(" ", "_")      # lowercase + spaces → underscores
     filename = re.sub(r"[^a-z0-9_]", "", filename)      # strip any remaining non-alphanumeric chars
     return filename
@@ -89,7 +89,7 @@ def _query_to_filename(query: str) -> str:
 def _list_available_samples() -> list[str]:
     """Return human-readable names for all available sample CSV files."""
     return [
-        normalize_query_string(f.stem.removeprefix("sample_table_data_").replace("_", " "))
+        normalize_scientific_name(f.stem.removeprefix("sample_table_data_").replace("_", " "))
         for f in sorted(_SAMPLE_DIR.glob("sample_table_data_*.csv"))
     ]
 

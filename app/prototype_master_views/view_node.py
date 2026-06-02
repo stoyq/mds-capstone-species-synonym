@@ -6,7 +6,7 @@ Displays species synonym search results as an interactive vis.js node graph.
 Layout (left → right):
   [Query node]  →  [Source node]  →  [Name / synonym nodes …]
 
-One source row is drawn per unique "Source Name" value in the results DataFrame.
+One source row is drawn per unique "api_name" value in the results DataFrame.
 Synonym nodes are drawn to the right of their source node.  Clicking a node
 that carries a URL opens it in a new browser tab.
 
@@ -25,14 +25,14 @@ import streamlit as st
 import streamlit.components.v1 as components
 from pyvis.network import Network
 
-# normalize_query_string lives in scripts/, which is at the project root.
+# normalize_scientific_name lives in scripts/, which is at the project root.
 # prototype_master.py adds the root to sys.path before importing views,
 # so this import is safe at runtime.
 _PROJECT_ROOT = Path(__file__).parent.parent.parent
 if str(_PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(_PROJECT_ROOT))
 
-from scripts.utils.normalize_query_string import normalize_query_string  # noqa: E402
+from scripts.utils.normalize_strings import normalize_scientific_name  # noqa: E402
 
 
 # ── Black-and-white node palette ─────────────────────────────────────────────
@@ -152,17 +152,17 @@ def _df_to_results(df: pd.DataFrame) -> dict[str, list[dict]]:
         }
     """
     results: dict[str, list[dict]] = {}
-    for source, group in df.groupby("Source Name", sort=False):
+    for source, group in df.groupby("api_name", sort=False):
         rows: list[dict] = []
         for _, row in group.iterrows():
-            genus   = str(row.get("Genus",   "")).strip()
-            species = str(row.get("Species", "")).strip()
-            full_name = normalize_query_string(f"{genus} {species}".strip())
+            genus   = str(row.get("genus",   "")).strip()
+            species = str(row.get("species", "")).strip()
+            full_name = normalize_scientific_name(f"{genus} {species}".strip())
 
-            raw_url = row.get("Source Link")
+            raw_url = row.get("api_link")
             url = str(raw_url) if pd.notna(raw_url) and raw_url else None
 
-            status = str(row.get("GBIF Accepted Status", "")).strip()
+            status = str(row.get("status", "")).strip()
 
             rows.append({"name": full_name, "url": url, "status": status})
         results[str(source)] = rows
@@ -270,7 +270,7 @@ def render() -> None:
         st.info("Run a search to populate this view.")
         return
 
-    required_cols = {"Source Name", "Genus", "Species"}
+    required_cols = {"api_name", "genus", "species"}
     missing = required_cols - set(df.columns)
     if missing:
         st.error(f"Search results are missing expected columns: {', '.join(sorted(missing))}")

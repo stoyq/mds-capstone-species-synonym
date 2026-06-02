@@ -27,7 +27,7 @@ _PROJECT_ROOT = Path(__file__).parent.parent.parent
 if str(_PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(_PROJECT_ROOT))
 
-from scripts.utils.normalize_query_string import normalize_query_string  # noqa: E402
+from scripts.utils.normalize_strings import normalize_scientific_name  # noqa: E402
 
 
 # ── Data helpers ──────────────────────────────────────────────────────────────
@@ -42,17 +42,17 @@ def _build_presence_table(df: pd.DataFrame, query: str) -> pd.DataFrame:
     The row matching *query* is placed first for bold styling.
     All other rows are sorted by descending count of sources.
     """
-    query_normalized = normalize_query_string(query)
+    query_normalized = normalize_scientific_name(query)
     sources: list[str] = []                          # ordered, first-seen
     presence: dict[str, dict[str, str]] = {}         # name → {source → url}
 
     for _, row in df.iterrows():
-        genus   = str(row.get("Genus",   "") or "").strip()
-        species = str(row.get("Species", "") or "").strip()
+        genus   = str(row.get("genus",    "") or "").strip()
+        species = str(row.get("species",  "") or "").strip()
         name    = f"{genus} {species}".strip()
-        source  = str(row.get("Source Name", "")).strip()
+        source  = str(row.get("api_name", "")).strip()
 
-        raw_url = row.get("Source Link")
+        raw_url = row.get("api_link")
         url     = str(raw_url).strip() if pd.notna(raw_url) and str(raw_url).strip() else ""
 
         if source not in sources:
@@ -73,7 +73,7 @@ def _build_presence_table(df: pd.DataFrame, query: str) -> pd.DataFrame:
             "Name":      name,
             **url_cols,
             "_count":    count,
-            "_is_query": normalize_query_string(name) == query_normalized,
+            "_is_query": normalize_scientific_name(name) == query_normalized,
         })
 
     rows.sort(key=lambda r: (not r["_is_query"], -r["_count"]))
@@ -96,8 +96,8 @@ def render() -> None:
         st.info("Run a search to populate this view.")
         return
 
-    if "Source Name" not in df.columns:
-        st.error("Search results are missing the 'Source Name' column.")
+    if "api_name" not in df.columns:
+        st.error("Search results are missing the 'api_name' column.")
         return
 
     presence_df = _build_presence_table(df, query)

@@ -56,26 +56,26 @@ def _df_to_synonyms(df: pd.DataFrame) -> tuple[list[dict], list[dict]]:
     undated: list[dict] = []
 
     for _, row in df.iterrows():
-        raw_year = row.get("Publication Year")
+        raw_year = row.get("publication_year")
         has_year = pd.notna(raw_year) and str(raw_year).strip() not in ("", "nan")
 
-        genus   = str(row.get("Genus",   "") or "").strip()
-        species = str(row.get("Species", "") or "").strip()
+        genus   = str(row.get("genus",   "") or "").strip()
+        species = str(row.get("species", "") or "").strip()
         name    = f"{genus} {species}".strip()
 
         def _safe(col: str) -> str:
             v = row.get(col)
             return str(v).strip() if pd.notna(v) and str(v).strip() not in ("", "nan") else "—"
 
-        url = row.get("Source Link")
+        url = row.get("api_link")
         url = str(url) if pd.notna(url) and url else None
 
         entry: dict = {
             "name":             name,
-            "author":           _safe("Author"),
-            "publication_name": _safe("Publication Name"),
-            "source":           {"name": str(row.get("Source Name", "")).strip(), "url": url},
-            "status":           _safe("GBIF Accepted Status"),
+            "author":           _safe("author"),
+            "publication_name": _safe("publication_name"),
+            "source":           {"name": str(row.get("api_name", "")).strip(), "url": url},
+            "status":           _safe("status"),
         }
 
         if has_year:
@@ -211,8 +211,8 @@ def render() -> None:
         st.info("Run a search to populate this view.")
         return
 
-    if "Source Name" not in df.columns:
-        st.error("Search results are missing the 'Source Name' column.")
+    if "api_name" not in df.columns:
+        st.error("Search results are missing the 'api_name' column.")
         return
 
     dated, undated = _df_to_synonyms(df)
