@@ -73,6 +73,19 @@ def _get_ebird() -> eBirdAPI:
     return eBirdAPI()
 
 
+@st.cache_resource
+def _get_gbif_pipeline() -> GBIFAPI:
+    return GBIFAPI()
+
+
+# Maps each router key to its cached client getter.
+# Add an entry here whenever a new API is wired up for live search.
+_LIVE_CLIENTS: dict[str, callable] = {
+    "ebird": _get_ebird,
+    "gbif": _get_gbif_pipeline,
+}
+
+
 # ── Search helpers ────────────────────────────────────────────────────────────
 class SearchError(ValueError):
     """Raised when a search produces no results or cannot be executed."""
@@ -114,24 +127,26 @@ def _mock_search(query: str, **kwargs) -> pd.DataFrame:
     return pd.read_csv(csv_path)
 
 
-def _live_search(query: str, **kwargs) -> pd.DataFrame:
-    """Query eBird and return a DataFrame matching the pipeline table schema."""
-    api = _get_ebird()
-    rows = api.get_synonyms(query)
-    if not rows:
-        raise SearchError(
-            f"'{query}' was not found in the eBird taxonomy. "
-            "eBird covers birds only — try a bird species scientific name."
-        )
-    return pd.DataFrame(rows)
+def _live_search(query: str, on_progress=None) -> pd.DataFrame:
+    """Call every registered API in _ALL_APIS and combine results into one DataFrame."""
+    active_keys = [k for k in _ALL_APIS if k in _LIVE_CLIENTS]
+    total = len(active_keys)
+    all_rows: list[dict] = []
+    for done, key in enumerate(active_keys):
+        if on_progress:
+            on_progress(key, done, total)
+        all_rows.extend(_LIVE_CLIENTS[key]().get_synonyms(query))
+    if not all_rows:
+        raise SearchError(f"No results found for '{query}' across all searched databases.")
+    return pd.DataFrame(all_rows)
 
 
-def run_search(query: str, **kwargs) -> pd.DataFrame:
+def run_search(query: str, on_progress=None, **kwargs) -> pd.DataFrame:
     """Dispatch to mock or live backend based on USE_MOCK_DATA."""
     query = query.strip()
     if not query:
         raise SearchError("Search query must not be empty.")
-    return _mock_search(query, **kwargs) if USE_MOCK_DATA else _live_search(query, **kwargs)
+    return _mock_search(query, **kwargs) if USE_MOCK_DATA else _live_search(query, on_progress=on_progress, **kwargs)
 
 # ── Page config ──────────────────────────────────────────────────────────────
 st.set_page_config(
@@ -230,6 +245,8 @@ with left_col:
             )
             search_btn = st.form_submit_button("Search", width="stretch", type="primary")
 
+        _status_placeholder = st.empty()
+
         with st.expander("Advanced options", expanded=False):
             use_routing = st.checkbox(
                 "Choose databases based on kingdom",
@@ -273,12 +290,18 @@ with left_col:
             selected_sources = list(_ALL_APIS)
 
         # Step 2: read from the selected databases.
+        def _on_progress(key: str, done: int, total: int) -> None:
+            label = _API_LABELS.get(key, key)
+            _status_placeholder.info(f"Searching {label} ({done}/{total} databases searched)")
+
         try:
-            df = run_search(query)
+            df = run_search(query, on_progress=_on_progress)
+            _status_placeholder.empty()
             st.session_state["search_results"] = df
             st.session_state["selected_record"] = None    # clear stale selection
             st.session_state["last_search_query"] = query # persist to backing store
         except SearchError as e:
+            _status_placeholder.empty()
             st.session_state["_search_error"] = str(e)
 
         st.session_state["selected_sources"] = selected_sources

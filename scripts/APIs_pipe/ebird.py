@@ -11,7 +11,6 @@ The taxonomy endpoint is fully public — no API key is required.
 eBird covers birds only; queries for non-bird taxa return an empty list.
 """
 
-from scripts.utils.normalize_strings import normalize_scientific_name
 from .base import SpeciesAPI
 
 
@@ -98,12 +97,13 @@ class eBirdAPI(SpeciesAPI):
         """
         species_code = raw_data.get("speciesCode")
         if not species_code:
-            return []
+            return [raw_data]
         taxonomy = self._get_taxonomy()
-        return [
+        issfs = [
             t for t in taxonomy
             if t.get("reportAs") == species_code and t.get("category") == "issf"
         ]
+        return [raw_data] + issfs
 
     def _compile_synonyms(self, synonym_data: list) -> list[dict]:
         """
@@ -132,6 +132,9 @@ class eBirdAPI(SpeciesAPI):
                 continue
             seen.add(sci_name)
             species_code = entry.get("speciesCode", "")
+            # The accepted entry is the species-level record prepended by _fetch_synonym_data.
+            # ISSFs have category="issf"; absent category also means it came from the synonyms endpoint.
+            is_accepted = entry.get("category") == "species"
             candidates.append(
                 self._format_synonym(
                     name=sci_name,
@@ -142,32 +145,8 @@ class eBirdAPI(SpeciesAPI):
                     family=entry.get("familySciName", ""),
                     api_internal_id=species_code,
                     api_link=f"https://ebird.org/species/{species_code}" if species_code else "",
-                    status="ISSF",
+                    status="Accepted" if is_accepted else "ISSF",
                 )
             )
         return candidates
 
-    def get_synonyms(self, name: str) -> list[dict]:
-        """Return the accepted species row plus any ISSF rows.
-
-        Overrides the base class to always include the accepted entry even when
-        no ISSFs exist.
-        """
-        name = normalize_scientific_name(name)
-        raw = self._fetch_query_data(name)
-        if not raw:
-            return []
-        species_code = raw.get("speciesCode", "")
-        accepted = self._format_synonym(
-            name=raw.get("sciName", name),
-            api_name="eBird",
-            kingdom="Animalia",
-            phylum="Chordata",
-            taxon_class="Aves",
-            family=raw.get("familySciName", ""),
-            api_internal_id=species_code,
-            api_link=f"https://ebird.org/species/{species_code}" if species_code else "",
-            status="Accepted",
-        )
-        issfs = self._compile_synonyms(self._fetch_synonym_data(raw))
-        return [accepted] + issfs

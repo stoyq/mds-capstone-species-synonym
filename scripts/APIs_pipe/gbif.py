@@ -68,7 +68,11 @@ class GBIFAPI(SpeciesAPI):
 
     def _fetch_synonym_data(self, raw_data: dict) -> list[dict]:
         """
-        Fetch the raw synonyms list for an accepted taxon from GBIF.
+        Return *raw_data* followed by any synonym records from GBIF.
+
+        *raw_data* is always prepended so the list is never empty, which
+        prevents the base ``get_synonyms`` from short-circuiting before
+        ``_compile_synonyms`` can add the accepted row.
 
         Parameters
         ----------
@@ -78,15 +82,15 @@ class GBIFAPI(SpeciesAPI):
         Returns
         -------
         list of dict
-            The ``"results"`` array from the GBIF synonyms endpoint,
-            or ``[]`` when the request fails or returns no results.
+            Match data at index 0, followed by the ``"results"`` array from
+            the GBIF synonyms endpoint.
         """
         usage_key = self._extract_internal_accepted_id(raw_data)
-        data = self._fetch_JSON(
+        synonyms = self._fetch_JSON(
             f"{self.BASE_URL}/species/{usage_key}/synonyms",
             params={"limit": 500},
-        )
-        return data.get("results", [])
+        ).get("results", [])
+        return [raw_data] + synonyms
 
     def _extract_publication_year(self, string: str) -> str:
         """
@@ -145,21 +149,46 @@ class GBIFAPI(SpeciesAPI):
         seen = set()
         for item in synonym_data:
             canonical_name = item.get("canonicalName")
-            if item.get("rank") == "SPECIES" and canonical_name:
-                if canonical_name not in seen:
-                    seen.add(canonical_name)
-                    published_in = item.get("publishedIn", "")
-                    candidates.append(
-                        self._format_synonym(
-                            name=canonical_name,
-                            author=item.get("authorship", ""),
-                            publication_year=self._extract_publication_year(
-                                published_in
-                            ),
-                            publication_name=self._extract_publication_name(
-                                published_in
-                            ),
-                            api_link=f"https://www.gbif.org/species/{item.get('key')}",
-                        )
+            if not canonical_name:
+                continue
+            if canonical_name in seen:
+                continue
+            seen.add(canonical_name)
+
+            # The accepted entry comes from _fetch_query_data (has usageKey, no key).
+            # Synonym records from the synonyms endpoint always have key.
+            is_accepted = "usageKey" in item and "key" not in item
+            if is_accepted:
+                taxon_id = str(item.get("usageKey", ""))
+                candidates.append(
+                    self._format_synonym(
+                        name=canonical_name,
+                        api_name="GBIF",
+                        kingdom=item.get("kingdom", ""),
+                        phylum=item.get("phylum", ""),
+                        taxon_class=item.get("class", ""),
+                        family=item.get("family", ""),
+                        api_internal_id=taxon_id,
+                        api_link=f"https://www.gbif.org/species/{taxon_id}",
+                        status="Accepted",
                     )
+                )
+            elif item.get("rank") == "SPECIES":
+                published_in = item.get("publishedIn", "")
+                candidates.append(
+                    self._format_synonym(
+                        name=canonical_name,
+                        author=item.get("authorship", ""),
+                        publication_year=self._extract_publication_year(published_in),
+                        publication_name=self._extract_publication_name(published_in),
+                        api_name="GBIF",
+                        kingdom=item.get("kingdom", ""),
+                        phylum=item.get("phylum", ""),
+                        taxon_class=item.get("class", ""),
+                        family=item.get("family", ""),
+                        api_internal_id=str(item.get("key", "")),
+                        api_link=f"https://www.gbif.org/species/{item.get('key')}",
+                        status="Synonym",
+                    )
+                )
         return candidates

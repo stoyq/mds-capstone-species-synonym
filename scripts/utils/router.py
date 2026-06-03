@@ -13,7 +13,7 @@ of databases to search for that kingdom.
 from scripts.APIs_pipe.base import SpeciesAPI
 
 ANIMALIA_APIS: list[str] = [
-    # "gbif",
+    "gbif",
     # "col",
     # "genbank",
     "ebird",
