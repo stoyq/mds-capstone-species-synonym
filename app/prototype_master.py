@@ -19,6 +19,7 @@ if str(_PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(_PROJECT_ROOT))
 
 from scripts.utils.normalize_strings import normalize_scientific_name  # noqa: E402
+from scripts.utils.fuzzy_search import fuzzy_search  # noqa: E402
 from scripts.utils.router import ANIMALIA_APIS, PLANTAE_APIS, FUNGI_APIS, TaxonRouter  # noqa: E402
 from scripts.APIs_pipe.gbif import GBIFAPI  # noqa: E402
 from scripts.APIs_pipe.ebird import eBirdAPI  # noqa: E402
@@ -191,6 +192,8 @@ st.session_state.setdefault("active_tab", "Debug" if _cli_args.debug else "Table
 st.session_state.setdefault("last_search_query", "")     # str — backing store for the search field
 st.session_state.setdefault("selected_sources", [])      # list[str] — APIs selected for last search
 st.session_state.setdefault("_search_error", None)
+st.session_state.setdefault("fuzzy_suggestions", None)
+st.session_state.setdefault("fuzzy_message", None)
 for _key in _ALL_APIS:
     st.session_state.setdefault(f"source_{_key}", True)
 
@@ -198,6 +201,11 @@ for _key in _ALL_APIS:
 if "_pending_source_updates" in st.session_state:
     for _k, _v in st.session_state.pop("_pending_source_updates").items():
         st.session_state[_k] = _v
+
+# When a fuzzy suggestion was clicked, pre-fill the text input and schedule an auto-search.
+_auto_search_query = st.session_state.pop("pending_fuzzy_query", None)
+if _auto_search_query:
+    st.session_state["search_query"] = _auto_search_query
 
 # ── Top-level layout: left panel | right panel ───────────────────────────────
 # Column ratio shrinks to a thin strip when the search panel is collapsed.
@@ -247,6 +255,21 @@ with left_col:
 
         _status_placeholder = st.empty()
 
+        # Error and suggestions sit below the form so the form's position never
+        # shifts when they appear or disappear (which would cause a layout flash).
+        _fuzzy_msg = st.session_state.get("fuzzy_message")
+        _fuzzy_sugg = st.session_state.get("fuzzy_suggestions")
+        if _fuzzy_msg:
+            st.error(_fuzzy_msg)
+        if _fuzzy_sugg:
+            st.write("Did you mean?")
+            for _sugg in _fuzzy_sugg:
+                if st.button(_sugg, key=f"fuzzy_{_sugg}", use_container_width=True):
+                    st.session_state["fuzzy_suggestions"] = None
+                    st.session_state["fuzzy_message"] = None
+                    st.session_state["pending_fuzzy_query"] = _sugg
+                    st.rerun()
+
         with st.expander("Advanced options", expanded=False):
             use_routing = st.checkbox(
                 "Choose databases based on kingdom",
@@ -274,37 +297,65 @@ with left_col:
 
     # ── Search handler ────────────────────────────────────────────────────
     # Guard: search_btn / query are only defined when the panel is open.
-    if _panel_open and search_btn and query:
+    if _panel_open and ((search_btn and query) or _auto_search_query):
+        # effective_query is either:
+        #   - the species name carried over from a clicked "Did you mean?" suggestion
+        #     (_auto_search_query, set via pending_fuzzy_query session state), or
+        #   - the text the user typed and submitted via the search form (query).
+        effective_query = _auto_search_query or query
+        st.session_state["fuzzy_suggestions"] = None
+        st.session_state["fuzzy_message"] = None
+        _proceed_to_search = True
 
-        # Step 1: determine which databases to search.
-        try:
-            if st.session_state.get("use_kingdom_routing", False):
-                selected_sources = _get_router().route(query)
-                st.session_state["_pending_source_updates"] = {
-                    f"source_{key}": key in selected_sources for key in _ALL_APIS
-                }
-            else:
-                selected_sources = [k for k in _ALL_APIS if st.session_state.get(f"source_{k}", True)]
-        except Exception as e:
-            st.warning(f"Kingdom lookup failed, using all databases. ({e})")
-            selected_sources = list(_ALL_APIS)
+        # Pre-validate manual queries against GBIF before hitting all databases so
+        # the progress indicator is never shown for names that don't exist.
+        # Skipped for auto-search queries (suggestion clicks) — those came from GBIF.
+        if not _auto_search_query:
+            try:
+                _fuzzy_result = fuzzy_search(effective_query)
+                if isinstance(_fuzzy_result, list):
+                    # Not an exact match — show suggestions and stop here.
+                    _proceed_to_search = False
+                    if _fuzzy_result:
+                        st.session_state["fuzzy_suggestions"] = _fuzzy_result
+                    st.session_state["fuzzy_message"] = (
+                        f"No exact species match found for '{effective_query}'."
+                    )
+                # str return = GBIF exact match → fall through to database search
+            except Exception:
+                pass  # If the pre-check itself fails, attempt the search anyway.
 
-        # Step 2: read from the selected databases.
-        def _on_progress(key: str, done: int, total: int) -> None:
-            label = _API_LABELS.get(key, key)
-            _status_placeholder.info(f"Searching {label} ({done}/{total} databases searched)")
+        if _proceed_to_search:
+            # Step 1: determine which databases to search.
+            try:
+                if st.session_state.get("use_kingdom_routing", False):
+                    selected_sources = _get_router().route(effective_query)
+                    st.session_state["_pending_source_updates"] = {
+                        f"source_{key}": key in selected_sources for key in _ALL_APIS
+                    }
+                else:
+                    selected_sources = [k for k in _ALL_APIS if st.session_state.get(f"source_{k}", True)]
+            except Exception as e:
+                st.warning(f"Kingdom lookup failed, using all databases. ({e})")
+                selected_sources = list(_ALL_APIS)
 
-        try:
-            df = run_search(query, on_progress=_on_progress)
-            _status_placeholder.empty()
-            st.session_state["search_results"] = df
-            st.session_state["selected_record"] = None    # clear stale selection
-            st.session_state["last_search_query"] = query # persist to backing store
-        except SearchError as e:
-            _status_placeholder.empty()
-            st.session_state["_search_error"] = str(e)
+            # Step 2: read from the selected databases.
+            def _on_progress(key: str, done: int, total: int) -> None:
+                label = _API_LABELS.get(key, key)
+                _status_placeholder.info(f"Searching {label} ({done}/{total} databases searched)")
 
-        st.session_state["selected_sources"] = selected_sources
+            try:
+                df = run_search(effective_query, on_progress=_on_progress)
+                _status_placeholder.empty()
+                st.session_state["search_results"] = df
+                st.session_state["selected_record"] = None
+                st.session_state["last_search_query"] = effective_query
+            except SearchError as e:
+                _status_placeholder.empty()
+                st.session_state["_search_error"] = str(e)
+
+            st.session_state["selected_sources"] = selected_sources
+
         _rerun_needed = True
 
 # ═══════════════════════════════════════════════════════════════════════════
