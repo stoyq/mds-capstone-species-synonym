@@ -128,9 +128,10 @@ def _mock_search(query: str, **kwargs) -> pd.DataFrame:
     return pd.read_csv(csv_path)
 
 
-def _live_search(query: str, on_progress=None) -> pd.DataFrame:
-    """Call every registered API in _ALL_APIS and combine results into one DataFrame."""
-    active_keys = [k for k in _ALL_APIS if k in _LIVE_CLIENTS]
+def _live_search(query: str, on_progress=None, sources: list[str] | None = None) -> pd.DataFrame:
+    """Call each API in sources (or all registered APIs if sources is None) and combine results."""
+    candidates = sources if sources is not None else _ALL_APIS
+    active_keys = [k for k in candidates if k in _LIVE_CLIENTS]
     total = len(active_keys)
     all_rows: list[dict] = []
     for done, key in enumerate(active_keys):
@@ -142,12 +143,12 @@ def _live_search(query: str, on_progress=None) -> pd.DataFrame:
     return pd.DataFrame(all_rows)
 
 
-def run_search(query: str, on_progress=None, **kwargs) -> pd.DataFrame:
+def run_search(query: str, on_progress=None, sources: list[str] | None = None, **kwargs) -> pd.DataFrame:
     """Dispatch to mock or live backend based on USE_MOCK_DATA."""
-    query = query.strip()
+    query = normalize_scientific_name(query)
     if not query:
         raise SearchError("Search query must not be empty.")
-    return _mock_search(query, **kwargs) if USE_MOCK_DATA else _live_search(query, on_progress=on_progress, **kwargs)
+    return _mock_search(query, **kwargs) if USE_MOCK_DATA else _live_search(query, on_progress=on_progress, sources=sources)
 
 # ── Page config ──────────────────────────────────────────────────────────────
 st.set_page_config(
@@ -273,7 +274,7 @@ with left_col:
         with st.expander("Advanced options", expanded=False):
             use_routing = st.checkbox(
                 "Choose databases based on kingdom",
-                value=False,
+                value=True,
                 key="use_kingdom_routing",
                 help="Powered by GBIF. Automatically selects databases based on the kingdom of the species you search for.",
             )
@@ -345,7 +346,7 @@ with left_col:
                 _status_placeholder.info(f"Searching {label} ({done}/{total} databases searched)")
 
             try:
-                df = run_search(effective_query, on_progress=_on_progress)
+                df = run_search(effective_query, on_progress=_on_progress, sources=selected_sources)
                 _status_placeholder.empty()
                 st.session_state["search_results"] = df
                 st.session_state["selected_record"] = None

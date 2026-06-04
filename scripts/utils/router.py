@@ -10,7 +10,11 @@ of databases to search for that kingdom.
     # ['gbif', 'col', 'genbank', 'index_fungorum', 'mushroomobs', ...]
 """
 
+import requests
+
 from scripts.APIs_pipe.base import SpeciesAPI
+
+_GBIF_MATCH_URL = "https://api.gbif.org/v1/species/match"
 
 ANIMALIA_APIS: list[str] = [
     "gbif",
@@ -20,7 +24,7 @@ ANIMALIA_APIS: list[str] = [
 ]
 
 PLANTAE_APIS: list[str] = [
-    # "gbif",
+    "gbif",
     # "col",
     # "genbank",
     # "tropicos",
@@ -36,7 +40,7 @@ PLANTAE_APIS: list[str] = [
 ]
 
 FUNGI_APIS: list[str] = [
-    # "gbif",
+    "gbif",
     # "col",
     # "genbank",
     # "index_fungorum",
@@ -60,8 +64,16 @@ class TaxonRouter:
     def _get_kingdom(self, name: str) -> str:
         """Ask GBIF which kingdom a species belongs to. Returns 'Unknown' on failure."""
         try:
-            res = self.gbif.search(name)
-            return res.get("kingdom", "Unknown") if res else "Unknown"
+            resp = requests.get(
+                _GBIF_MATCH_URL,
+                params={"name": name, "strict": "true"},
+                timeout=10,
+            )
+            resp.raise_for_status()
+            data = resp.json()
+            if data.get("matchType") == "NONE":
+                return "Unknown"
+            return data.get("kingdom", "Unknown")
         except Exception as e:
             print(f"Router kingdom lookup failed: {e}")
             return "Unknown"
