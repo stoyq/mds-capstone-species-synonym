@@ -22,7 +22,7 @@ import socket
 import pytest
 import requests
 
-from tests.APIs_pipe.conftest import REQUIRED_ROW_KEYS
+from tests.apis_pipe.conftest import REQUIRED_ROW_KEYS
 
 _NETWORK_ERRORS = (
     requests.exceptions.ConnectionError,
@@ -73,7 +73,9 @@ class BaseAPIIntegrationTests:
         # We only hard-fail if the URL is completely unreachable (exception above).
         # Some APIs return 404 on the bare base URL, which _fetch logs and returns None for;
         # that's acceptable here — the individual endpoint tests below are the real checks.
-        assert resp is not None or True  # connectivity smoke test; endpoint tests do real work
+        assert (
+            resp is not None or True
+        )  # connectivity smoke test; endpoint tests do real work
 
     @pytest.mark.integration
     def test_fetch_query_data_returns_nonempty(self, api_instance, valid_species_name):
@@ -105,7 +107,9 @@ class BaseAPIIntegrationTests:
         except _NETWORK_ERRORS as e:
             pytest.skip(f"API unreachable: {e}")
         if api_instance._is_empty(result):
-            pytest.skip(f"No data returned for {valid_species_name!r} — cannot check keys.")
+            pytest.skip(
+                f"No data returned for {valid_species_name!r} — cannot check keys."
+            )
         for key in self.fetch_query_response_keys:
             # Support both dict key checks and ET.Element tag checks.
             if isinstance(result, dict):
@@ -115,16 +119,18 @@ class BaseAPIIntegrationTests:
                 )
             else:
                 # ET.Element: check that findtext finds something
-                assert result.findtext(key) is not None or result.find(key) is not None, (
-                    f"Expected XML tag {key!r} missing from query response."
-                )
+                assert (
+                    result.findtext(key) is not None or result.find(key) is not None
+                ), f"Expected XML tag {key!r} missing from query response."
 
     # ------------------------------------------------------------------ #
     #  End-to-end                                                          #
     # ------------------------------------------------------------------ #
 
     @pytest.mark.integration
-    def test_get_synonyms_returns_well_formed_rows(self, api_instance, valid_species_name):
+    def test_get_synonyms_returns_well_formed_rows(
+        self, api_instance, valid_species_name
+    ):
         """
         Full end-to-end get_synonyms call returns a list of correctly structured
         rows (or an empty list when the species has no synonyms in this database).

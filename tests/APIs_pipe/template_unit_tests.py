@@ -1,7 +1,7 @@
 """
 template_unit_tests.py — Mocked unit test template for SpeciesAPI subclasses.
 
-All tests use fixture data loaded from tests/APIs_pipe/fixtures/<api_name>/.
+All tests use fixture data loaded from tests/apis_pipe/fixtures/<api_name>/.
 Run generate_fixtures.py once to populate those files, then review them before
 committing.
 
@@ -39,7 +39,7 @@ does not start with ``test_``.
 
 import pytest
 
-from tests.APIs_pipe.conftest import REQUIRED_ROW_KEYS
+from tests.apis_pipe.conftest import REQUIRED_ROW_KEYS
 
 
 class BaseAPIUnitTests:

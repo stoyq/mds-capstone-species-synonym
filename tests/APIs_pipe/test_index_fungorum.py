@@ -11,23 +11,23 @@ So empty_synonym_input overrides to ET.Element("empty"),
 and empty_search_term_input stays as [].
 
 Run unit tests (mocked, no network):
-    pytest tests/APIs_pipe/test_index_fungorum.py -m "not integration"
+    pytest tests/apis_pipe/test_index_fungorum.py -m "not integration"
 
 Run integration tests (live network):
-    pytest tests/APIs_pipe/test_index_fungorum.py -m integration
+    pytest tests/apis_pipe/test_index_fungorum.py -m integration
 """
 
 import xml.etree.ElementTree as ET
 
 import pytest
 
-from scripts.APIs_pipe.index_fungorum import IndexFungorumAPI
-from tests.APIs_pipe.conftest import load_fixture
-from tests.APIs_pipe.template_integration_tests import BaseAPIIntegrationTests
-from tests.APIs_pipe.template_unit_tests import BaseAPIUnitTests
+from scripts.apis_pipe.index_fungorum import IndexFungorumAPI
+from tests.apis_pipe.conftest import load_fixture
+from tests.apis_pipe.template_integration_tests import BaseAPIIntegrationTests
+from tests.apis_pipe.template_unit_tests import BaseAPIUnitTests
 
 _API = "index_fungorum"
-_SKIP = "Fixture not generated yet — run: python tests/APIs_pipe/generate_fixtures.py"
+_SKIP = "Fixture not generated yet — run: python tests/apis_pipe/generate_fixtures.py"
 
 _TAGS = IndexFungorumAPI._TAGS
 

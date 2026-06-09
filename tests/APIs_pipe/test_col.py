@@ -2,21 +2,21 @@
 Unit and integration tests for COLAPI (Catalogue of Life).
 
 Run unit tests (mocked, no network):
-    pytest tests/APIs_pipe/test_col.py -m "not integration"
+    pytest tests/apis_pipe/test_col.py -m "not integration"
 
 Run integration tests (live network):
-    pytest tests/APIs_pipe/test_col.py -m integration
+    pytest tests/apis_pipe/test_col.py -m integration
 """
 
 import pytest
 
-from scripts.APIs_pipe.col import COLAPI
-from tests.APIs_pipe.conftest import load_fixture
-from tests.APIs_pipe.template_integration_tests import BaseAPIIntegrationTests
-from tests.APIs_pipe.template_unit_tests import BaseAPIUnitTests
+from scripts.apis_pipe.col import COLAPI
+from tests.apis_pipe.conftest import load_fixture
+from tests.apis_pipe.template_integration_tests import BaseAPIIntegrationTests
+from tests.apis_pipe.template_unit_tests import BaseAPIUnitTests
 
 _API = "col"
-_SKIP = "Fixture not generated yet — run: python tests/APIs_pipe/generate_fixtures.py"
+_SKIP = "Fixture not generated yet — run: python tests/apis_pipe/generate_fixtures.py"
 
 
 def _json(filename):
@@ -89,13 +89,19 @@ class TestCOLUnitTests(BaseAPIUnitTests):
     def test_extract_internal_accepted_id_uses_accepted_record(self, api_instance):
         results = [
             {"id": "col-accepted-1", "usage": {"status": "accepted"}},
-            {"id": "col-syn-1", "usage": {"status": "synonym", "parentId": "col-accepted-1"}},
+            {
+                "id": "col-syn-1",
+                "usage": {"status": "synonym", "parentId": "col-accepted-1"},
+            },
         ]
         assert api_instance._extract_internal_accepted_id(results) == "col-accepted-1"
 
     def test_extract_internal_accepted_id_falls_back_to_parent_id(self, api_instance):
         results = [
-            {"id": "col-syn-1", "usage": {"status": "synonym", "parentId": "col-accepted-99"}},
+            {
+                "id": "col-syn-1",
+                "usage": {"status": "synonym", "parentId": "col-accepted-99"},
+            },
         ]
         assert api_instance._extract_internal_accepted_id(results) == "col-accepted-99"
 

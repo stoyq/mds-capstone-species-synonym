@@ -6,21 +6,21 @@ way as taxonomy databases; all names in a synonym group are treated equally.
 Symmetric search is therefore not guaranteed and is set to False.
 
 Run unit tests (mocked, no network):
-    pytest tests/APIs_pipe/test_mushroomobs.py -m "not integration"
+    pytest tests/apis_pipe/test_mushroomobs.py -m "not integration"
 
 Run integration tests (live network):
-    pytest tests/APIs_pipe/test_mushroomobs.py -m integration
+    pytest tests/apis_pipe/test_mushroomobs.py -m integration
 """
 
 import pytest
 
-from scripts.APIs_pipe.mushroomobs import MushroomObserverAPI
-from tests.APIs_pipe.conftest import load_fixture
-from tests.APIs_pipe.template_integration_tests import BaseAPIIntegrationTests
-from tests.APIs_pipe.template_unit_tests import BaseAPIUnitTests
+from scripts.apis_pipe.mushroomobs import MushroomObserverAPI
+from tests.apis_pipe.conftest import load_fixture
+from tests.apis_pipe.template_integration_tests import BaseAPIIntegrationTests
+from tests.apis_pipe.template_unit_tests import BaseAPIUnitTests
 
 _API = "mushroomobs"
-_SKIP = "Fixture not generated yet — run: python tests/APIs_pipe/generate_fixtures.py"
+_SKIP = "Fixture not generated yet — run: python tests/apis_pipe/generate_fixtures.py"
 
 
 def _json(filename):

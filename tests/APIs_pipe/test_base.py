@@ -10,8 +10,8 @@ import xml.etree.ElementTree as ET
 
 import pytest
 
-from scripts.APIs_pipe.base import SpeciesAPI
-from tests.APIs_pipe.conftest import REQUIRED_ROW_KEYS
+from scripts.apis_pipe.base import SpeciesAPI
+from tests.apis_pipe.conftest import REQUIRED_ROW_KEYS
 
 
 # Minimal concrete subclass that satisfies all abstract requirements so that

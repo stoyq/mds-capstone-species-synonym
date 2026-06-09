@@ -24,6 +24,7 @@ from scripts.utils.synonyms import SynonymEngine
 q_name = "Amanita muscaria"
 strictness = False
 
+
 # The "tidy" output of this demo
 # This emulates what an app with a UI might display/showcase to the user
 def print_showcase(official_syns, gbif_occs, symbiota_syns):
@@ -78,6 +79,7 @@ def print_showcase(official_syns, gbif_occs, symbiota_syns):
         "  - Notice how the script DID NOT CRASH. It output safe empty lists [] to the JSON files."
     )
     print("=" * 60 + "\n")
+
 
 # Main demo loop
 # 1. First initialise all clients
@@ -167,19 +169,19 @@ def run_demo():
 
     # Save Official Synonyms
     with open(
-        "notebooks/APIs_pipe/demo_results/synonyms_official.json", "w", encoding="utf-8"
+        "notebooks/apis_pipe/demo_results/synonyms_official.json", "w", encoding="utf-8"
     ) as f:
         json.dump(synonyms_data, f, indent=2)
 
     # Save Symbiota Synonyms
     with open(
-        "notebooks/APIs_pipe/demo_results/synonyms_symbiota.json", "w", encoding="utf-8"
+        "notebooks/apis_pipe/demo_results/synonyms_symbiota.json", "w", encoding="utf-8"
     ) as f:
         json.dump(symbiota_synonyms_data, f, indent=2)
 
     # Save Independent/Other API Synonyms
     with open(
-        "notebooks/APIs_pipe/demo_results/synonyms_independent.json",
+        "notebooks/apis_pipe/demo_results/synonyms_independent.json",
         "w",
         encoding="utf-8",
     ) as f:
@@ -188,7 +190,7 @@ def run_demo():
     # Save GBIF Occurrences
     if "gbif" in occurrences_data:
         with open(
-            "notebooks/APIs_pipe/demo_results/occurrences_gbif.json",
+            "notebooks/apis_pipe/demo_results/occurrences_gbif.json",
             "w",
             encoding="utf-8",
         ) as f:
@@ -199,7 +201,7 @@ def run_demo():
         k: v for k, v in occurrences_data.items() if k.startswith("symbiota_")
     }
     with open(
-        "notebooks/APIs_pipe/demo_results/occurrences_symbiota.json",
+        "notebooks/apis_pipe/demo_results/occurrences_symbiota.json",
         "w",
         encoding="utf-8",
     ) as f:
@@ -212,7 +214,7 @@ def run_demo():
         if k != "gbif" and not k.startswith("symbiota_")
     }
     with open(
-        "notebooks/APIs_pipe/demo_results/occurrences_independent.json",
+        "notebooks/apis_pipe/demo_results/occurrences_independent.json",
         "w",
         encoding="utf-8",
     ) as f:
@@ -225,8 +227,9 @@ def run_demo():
     )
 
     print(
-        "Success! Check the 'notebooks/APIs_pipe/demo_results/' folder to see the new data structures."
+        "Success! Check the 'notebooks/apis_pipe/demo_results/' folder to see the new data structures."
     )
+
 
 # The main function
 if __name__ == "__main__":

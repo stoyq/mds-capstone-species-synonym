@@ -2,21 +2,21 @@
 Unit and integration tests for GBIFAPI.
 
 Run unit tests (mocked, no network):
-    pytest tests/APIs_pipe/test_gbif.py -m "not integration"
+    pytest tests/apis_pipe/test_gbif.py -m "not integration"
 
 Run integration tests (live network):
-    pytest tests/APIs_pipe/test_gbif.py -m integration
+    pytest tests/apis_pipe/test_gbif.py -m integration
 """
 
 import pytest
 
-from scripts.APIs_pipe.gbif import GBIFAPI
-from tests.APIs_pipe.conftest import load_fixture
-from tests.APIs_pipe.template_integration_tests import BaseAPIIntegrationTests
-from tests.APIs_pipe.template_unit_tests import BaseAPIUnitTests
+from scripts.apis_pipe.gbif import GBIFAPI
+from tests.apis_pipe.conftest import load_fixture
+from tests.apis_pipe.template_integration_tests import BaseAPIIntegrationTests
+from tests.apis_pipe.template_unit_tests import BaseAPIUnitTests
 
 _API = "gbif"
-_SKIP = "Fixture not generated yet — run: python tests/APIs_pipe/generate_fixtures.py"
+_SKIP = "Fixture not generated yet — run: python tests/apis_pipe/generate_fixtures.py"
 
 
 def _json(filename):
@@ -87,7 +87,10 @@ class TestGBIFUnitTests(BaseAPIUnitTests):
     # --- GBIF-specific extra unit tests ---
 
     def test_extract_publication_year_parses_gbif_format(self, api_instance):
-        assert api_instance._extract_publication_year("(1788). Hist. Fung. Halifax") == "1788"
+        assert (
+            api_instance._extract_publication_year("(1788). Hist. Fung. Halifax")
+            == "1788"
+        )
 
     def test_extract_publication_year_returns_empty_when_absent(self, api_instance):
         assert api_instance._extract_publication_year("No year here") == ""

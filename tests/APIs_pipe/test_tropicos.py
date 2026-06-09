@@ -6,22 +6,22 @@ inject a fake key via monkeypatch so no real key is needed.  Integration tests
 are skipped automatically when the key is absent.
 
 Run unit tests (mocked, no network):
-    pytest tests/APIs_pipe/test_tropicos.py -m "not integration"
+    pytest tests/apis_pipe/test_tropicos.py -m "not integration"
 
 Run integration tests (live network, requires TROPICOS_API_KEY):
-    pytest tests/APIs_pipe/test_tropicos.py -m integration
+    pytest tests/apis_pipe/test_tropicos.py -m integration
 """
 
 import os
 
 import pytest
 
-from tests.APIs_pipe.conftest import load_fixture
-from tests.APIs_pipe.template_integration_tests import BaseAPIIntegrationTests
-from tests.APIs_pipe.template_unit_tests import BaseAPIUnitTests
+from tests.apis_pipe.conftest import load_fixture
+from tests.apis_pipe.template_integration_tests import BaseAPIIntegrationTests
+from tests.apis_pipe.template_unit_tests import BaseAPIUnitTests
 
 _API = "tropicos"
-_SKIP = "Fixture not generated yet — run: python tests/APIs_pipe/generate_fixtures.py"
+_SKIP = "Fixture not generated yet — run: python tests/apis_pipe/generate_fixtures.py"
 _FAKE_KEY = "test-key-for-unit-tests"
 
 
@@ -35,7 +35,8 @@ def _json(filename):
 def _make_api(monkeypatch):
     """Construct a TropicosAPI with a fake key injected via monkeypatch."""
     monkeypatch.setenv("TROPICOS_API_KEY", _FAKE_KEY)
-    from scripts.APIs_pipe.tropicos import TropicosAPI
+    from scripts.apis_pipe.tropicos import TropicosAPI
+
     return TropicosAPI()
 
 
@@ -95,7 +96,8 @@ class TestTropicosUnitTests(BaseAPIUnitTests):
 
     def test_constructor_raises_without_api_key(self, monkeypatch):
         monkeypatch.delenv("TROPICOS_API_KEY", raising=False)
-        from scripts.APIs_pipe.tropicos import TropicosAPI
+        from scripts.apis_pipe.tropicos import TropicosAPI
+
         with pytest.raises(ValueError, match="TROPICOS_API_KEY"):
             TropicosAPI()
 
@@ -108,11 +110,21 @@ class TestTropicosUnitTests(BaseAPIUnitTests):
             api_instance._extract_internal_id([{}])
 
     def test_compile_synonyms_skips_infraspecific(self, api_instance):
-        data = [{"SynonymName": {"ScientificName": "Quercus robur var. test", "NameId": 1}}]
+        data = [
+            {"SynonymName": {"ScientificName": "Quercus robur var. test", "NameId": 1}}
+        ]
         assert api_instance._compile_synonyms(data) == []
 
     def test_compile_synonyms_includes_valid_species(self, api_instance):
-        data = [{"SynonymName": {"ScientificName": "Quercus pedunculata", "NameId": 2, "Author": "Ehrh."}}]
+        data = [
+            {
+                "SynonymName": {
+                    "ScientificName": "Quercus pedunculata",
+                    "NameId": 2,
+                    "Author": "Ehrh.",
+                }
+            }
+        ]
         result = api_instance._compile_synonyms(data)
         assert len(result) == 1
         assert result[0]["name"] == "Quercus pedunculata"
@@ -135,8 +147,11 @@ class TestTropicosIntegrationTests(BaseAPIIntegrationTests):
     def api_instance(self):
         key = os.getenv("TROPICOS_API_KEY")
         if not key:
-            pytest.skip("TROPICOS_API_KEY not set — skipping Tropicos integration tests.")
-        from scripts.APIs_pipe.tropicos import TropicosAPI
+            pytest.skip(
+                "TROPICOS_API_KEY not set — skipping Tropicos integration tests."
+            )
+        from scripts.apis_pipe.tropicos import TropicosAPI
+
         return TropicosAPI()
 
     @pytest.fixture(scope="class")
@@ -147,6 +162,7 @@ class TestTropicosIntegrationTests(BaseAPIIntegrationTests):
     def test_query_response_has_expected_keys(self, api_instance, valid_species_name):
         """Tropicos returns a list; check keys on the first item."""
         import requests
+
         try:
             result = api_instance._fetch_query_data(valid_species_name)
         except (requests.exceptions.ConnectionError, requests.exceptions.Timeout) as e:

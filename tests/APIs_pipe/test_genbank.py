@@ -6,23 +6,23 @@ ET.Element, so the empty_synonym_input / empty_search_term_input fixtures are
 overridden to provide ET.Element("empty").
 
 Run unit tests (mocked, no network):
-    pytest tests/APIs_pipe/test_genbank.py -m "not integration"
+    pytest tests/apis_pipe/test_genbank.py -m "not integration"
 
 Run integration tests (live network):
-    pytest tests/APIs_pipe/test_genbank.py -m integration
+    pytest tests/apis_pipe/test_genbank.py -m integration
 """
 
 import xml.etree.ElementTree as ET
 
 import pytest
 
-from scripts.APIs_pipe.genbank import GenBankAPI
-from tests.APIs_pipe.conftest import load_fixture
-from tests.APIs_pipe.template_integration_tests import BaseAPIIntegrationTests
-from tests.APIs_pipe.template_unit_tests import BaseAPIUnitTests
+from scripts.apis_pipe.genbank import GenBankAPI
+from tests.apis_pipe.conftest import load_fixture
+from tests.apis_pipe.template_integration_tests import BaseAPIIntegrationTests
+from tests.apis_pipe.template_unit_tests import BaseAPIUnitTests
 
 _API = "genbank"
-_SKIP = "Fixture not generated yet — run: python tests/APIs_pipe/generate_fixtures.py"
+_SKIP = "Fixture not generated yet — run: python tests/apis_pipe/generate_fixtures.py"
 
 
 def _json(filename):
@@ -103,7 +103,9 @@ class TestGenBankUnitTests(BaseAPIUnitTests):
 
     # --- GenBank-specific extra unit tests ---
 
-    def test_fetch_query_data_returns_empty_when_no_id_list(self, api_instance, monkeypatch):
+    def test_fetch_query_data_returns_empty_when_no_id_list(
+        self, api_instance, monkeypatch
+    ):
         monkeypatch.setattr(
             api_instance,
             "_fetch_JSON",
@@ -112,7 +114,9 @@ class TestGenBankUnitTests(BaseAPIUnitTests):
         result = api_instance._fetch_query_data("Amanita muscaria")
         assert api_instance._is_empty(result)
 
-    def test_fetch_query_data_returns_data_when_id_found(self, api_instance, monkeypatch):
+    def test_fetch_query_data_returns_data_when_id_found(
+        self, api_instance, monkeypatch
+    ):
         fake_response = {"esearchresult": {"idlist": ["12345"]}}
         monkeypatch.setattr(api_instance, "_fetch_JSON", lambda *a, **kw: fake_response)
         result = api_instance._fetch_query_data("Amanita muscaria")

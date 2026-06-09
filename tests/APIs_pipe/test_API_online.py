@@ -1,5 +1,5 @@
 """
-test_API_online.py — Live connectivity checks for APIs in scripts/APIs_pipe.
+test_API_online.py — Live connectivity checks for APIs in scripts/apis_pipe.
 
 Each test makes a minimal real HTTP request to confirm the API is reachable,
 accepting requests, and not returning credential or server errors. Response
@@ -10,7 +10,7 @@ NOTE: These tests require internet access and will fail if the machine is offlin
 Notice: These tests are intended only to check for basic connectivity to all APIs and do not guarantee that all API calls in the pipeline will succeed. Other code may call APIs incorrectly, or call endpoints that are not working or not supported.
 
 Run from the project root:
-    pytest tests/APIs_pipe/test_API_online.py -v
+    pytest tests/apis_pipe/test_API_online.py -v
 """
 
 import os

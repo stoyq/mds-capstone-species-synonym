@@ -1,5 +1,5 @@
 """
-Shared utilities for tests/APIs_pipe unit and integration tests.
+Shared utilities for tests/apis_pipe unit and integration tests.
 """
 
 import json
@@ -9,12 +9,14 @@ import xml.etree.ElementTree as ET
 FIXTURE_DIR = pathlib.Path(__file__).parent / "fixtures"
 
 # Every dict returned by _format_row must contain exactly these keys.
-REQUIRED_ROW_KEYS = frozenset({"name", "author", "publication_year", "publication_name", "api_link"})
+REQUIRED_ROW_KEYS = frozenset(
+    {"name", "author", "publication_year", "publication_name", "api_link"}
+)
 
 
 def load_fixture(api_name: str, filename: str):
     """
-    Load a fixture file from tests/APIs_pipe/fixtures/<api_name>/<filename>.
+    Load a fixture file from tests/apis_pipe/fixtures/<api_name>/<filename>.
 
     Returns None if the file does not exist (fixture not yet generated).
 
@@ -37,7 +39,7 @@ def load_fixture(api_name: str, filename: str):
 
 def save_fixture(data, api_name: str, filename: str) -> None:
     """
-    Write fixture data to tests/APIs_pipe/fixtures/<api_name>/<filename>.
+    Write fixture data to tests/apis_pipe/fixtures/<api_name>/<filename>.
 
     Serialization by type / extension:
       ET.Element → XML text  (written to .xml)
@@ -51,4 +53,6 @@ def save_fixture(data, api_name: str, filename: str) -> None:
     elif isinstance(data, str):
         path.write_text(data, encoding="utf-8")
     else:
-        path.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
+        path.write_text(
+            json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8"
+        )

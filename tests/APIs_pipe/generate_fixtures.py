@@ -1,16 +1,16 @@
 """
 generate_fixtures.py — Make real API calls and save raw responses as fixture files.
 
-Run once from the project root to populate tests/APIs_pipe/fixtures/.
+Run once from the project root to populate tests/apis_pipe/fixtures/.
 After running, review each file to confirm the structure matches what the
 code expects before committing.
 
 Usage:
-    python tests/APIs_pipe/generate_fixtures.py
-    python tests/APIs_pipe/generate_fixtures.py --api gbif
-    python tests/APIs_pipe/generate_fixtures.py --api gbif --scenario accepted
-    python tests/APIs_pipe/generate_fixtures.py --api symbiota/mycoportal
-    python tests/APIs_pipe/generate_fixtures.py --api symbiota  # all portals
+    python tests/apis_pipe/generate_fixtures.py
+    python tests/apis_pipe/generate_fixtures.py --api gbif
+    python tests/apis_pipe/generate_fixtures.py --api gbif --scenario accepted
+    python tests/apis_pipe/generate_fixtures.py --api symbiota/mycoportal
+    python tests/apis_pipe/generate_fixtures.py --api symbiota  # all portals
 
 Scenarios generated per API:
     accepted    — a species that is the accepted name in that database
@@ -52,7 +52,8 @@ from dotenv import load_dotenv
 load_dotenv(PROJECT_ROOT / ".env")
 
 from scripts.utils.normalize_strings import normalize_scientific_name
-from tests.APIs_pipe.conftest import save_fixture
+
+from tests.apis_pipe.conftest import save_fixture
 
 # ---------------------------------------------------------------------------
 # Non-Symbiota APIs
@@ -156,7 +157,11 @@ SYMBIOTA_PORTALS: dict[str, dict] = {
         "synonym_a": "Agaricus muscarius",
         "synonym_b": "",
         "nonexistent": "Not species",
-        "extensions": {"query": "json", "synonym_data": "json", "search_term_data": "json"},
+        "extensions": {
+            "query": "json",
+            "synonym_data": "json",
+            "search_term_data": "json",
+        },
     },
     "lichen": {
         "base_url": "https://lichenportal.org/portal",
@@ -164,7 +169,11 @@ SYMBIOTA_PORTALS: dict[str, dict] = {
         "synonym_a": "",
         "synonym_b": "",
         "nonexistent": "Not species",
-        "extensions": {"query": "json", "synonym_data": "json", "search_term_data": "json"},
+        "extensions": {
+            "query": "json",
+            "synonym_data": "json",
+            "search_term_data": "json",
+        },
     },
     "bryophyte": {
         "base_url": "https://bryophyteportal.org/portal",
@@ -172,7 +181,11 @@ SYMBIOTA_PORTALS: dict[str, dict] = {
         "synonym_a": "",
         "synonym_b": "",
         "nonexistent": "Not species",
-        "extensions": {"query": "json", "synonym_data": "json", "search_term_data": "json"},
+        "extensions": {
+            "query": "json",
+            "synonym_data": "json",
+            "search_term_data": "json",
+        },
     },
     "cch2": {
         "base_url": "https://cch2.org/portal",
@@ -180,7 +193,11 @@ SYMBIOTA_PORTALS: dict[str, dict] = {
         "synonym_a": "",
         "synonym_b": "",
         "nonexistent": "Not species",
-        "extensions": {"query": "json", "synonym_data": "json", "search_term_data": "json"},
+        "extensions": {
+            "query": "json",
+            "synonym_data": "json",
+            "search_term_data": "json",
+        },
     },
     "sernec": {
         "base_url": "https://sernecportal.org/portal",
@@ -188,7 +205,11 @@ SYMBIOTA_PORTALS: dict[str, dict] = {
         "synonym_a": "",
         "synonym_b": "",
         "nonexistent": "Not species",
-        "extensions": {"query": "json", "synonym_data": "json", "search_term_data": "json"},
+        "extensions": {
+            "query": "json",
+            "synonym_data": "json",
+            "search_term_data": "json",
+        },
     },
     "nansh": {
         "base_url": "https://nansh.org/portal",
@@ -196,7 +217,11 @@ SYMBIOTA_PORTALS: dict[str, dict] = {
         "synonym_a": "",
         "synonym_b": "",
         "nonexistent": "Not species",
-        "extensions": {"query": "json", "synonym_data": "json", "search_term_data": "json"},
+        "extensions": {
+            "query": "json",
+            "synonym_data": "json",
+            "search_term_data": "json",
+        },
     },
     "macroalgae": {
         "base_url": "https://macroalgae.org/portal",
@@ -204,7 +229,11 @@ SYMBIOTA_PORTALS: dict[str, dict] = {
         "synonym_a": "",
         "synonym_b": "",
         "nonexistent": "Not species",
-        "extensions": {"query": "json", "synonym_data": "json", "search_term_data": "json"},
+        "extensions": {
+            "query": "json",
+            "synonym_data": "json",
+            "search_term_data": "json",
+        },
     },
     "pterido": {
         "base_url": "https://pteridoportal.org/portal",
@@ -212,7 +241,11 @@ SYMBIOTA_PORTALS: dict[str, dict] = {
         "synonym_a": "",
         "synonym_b": "",
         "nonexistent": "Not species",
-        "extensions": {"query": "json", "synonym_data": "json", "search_term_data": "json"},
+        "extensions": {
+            "query": "json",
+            "synonym_data": "json",
+            "search_term_data": "json",
+        },
     },
     "neherbaria": {
         "base_url": "https://neherbaria.org/portal",
@@ -220,7 +253,11 @@ SYMBIOTA_PORTALS: dict[str, dict] = {
         "synonym_a": "",
         "synonym_b": "",
         "nonexistent": "Not species",
-        "extensions": {"query": "json", "synonym_data": "json", "search_term_data": "json"},
+        "extensions": {
+            "query": "json",
+            "synonym_data": "json",
+            "search_term_data": "json",
+        },
     },
     "midatlantic": {
         "base_url": "https://midatlanticherbaria.org/portal",
@@ -228,7 +265,11 @@ SYMBIOTA_PORTALS: dict[str, dict] = {
         "synonym_a": "",
         "synonym_b": "",
         "nonexistent": "Not species",
-        "extensions": {"query": "json", "synonym_data": "json", "search_term_data": "json"},
+        "extensions": {
+            "query": "json",
+            "synonym_data": "json",
+            "search_term_data": "json",
+        },
     },
     "swbiodiversity": {
         "base_url": "https://swbiodiversity.org/seinet",
@@ -236,7 +277,11 @@ SYMBIOTA_PORTALS: dict[str, dict] = {
         "synonym_a": "",
         "synonym_b": "",
         "nonexistent": "Not species",
-        "extensions": {"query": "json", "synonym_data": "json", "search_term_data": "json"},
+        "extensions": {
+            "query": "json",
+            "synonym_data": "json",
+            "search_term_data": "json",
+        },
     },
 }
 
@@ -253,29 +298,36 @@ def _build_api(api_name: str):
     For Symbiota, pass "symbiota/<portal_id>" (e.g. "symbiota/mycoportal").
     """
     if api_name == "gbif":
-        from scripts.APIs_pipe.gbif import GBIFAPI
+        from scripts.apis_pipe.gbif import GBIFAPI
+
         return GBIFAPI()
     if api_name == "col":
-        from scripts.APIs_pipe.col import COLAPI
+        from scripts.apis_pipe.col import COLAPI
+
         return COLAPI()
     if api_name == "genbank":
-        from scripts.APIs_pipe.genbank import GenBankAPI
+        from scripts.apis_pipe.genbank import GenBankAPI
+
         return GenBankAPI()
     if api_name == "index_fungorum":
-        from scripts.APIs_pipe.index_fungorum import IndexFungorumAPI
+        from scripts.apis_pipe.index_fungorum import IndexFungorumAPI
+
         return IndexFungorumAPI()
     if api_name == "mushroomobs":
-        from scripts.APIs_pipe.mushroomobs import MushroomObserverAPI
+        from scripts.apis_pipe.mushroomobs import MushroomObserverAPI
+
         return MushroomObserverAPI()
     if api_name == "tropicos":
-        from scripts.APIs_pipe.tropicos import TropicosAPI
+        from scripts.apis_pipe.tropicos import TropicosAPI
+
         return TropicosAPI()
     if api_name.startswith("symbiota/"):
         portal_id = api_name.split("/", 1)[1]
         if portal_id not in SYMBIOTA_PORTALS:
             raise ValueError(f"Unknown Symbiota portal: {portal_id!r}")
         cfg = SYMBIOTA_PORTALS[portal_id]
-        from scripts.APIs_pipe.symbiota import SymbiotaAPI
+        from scripts.apis_pipe.symbiota import SymbiotaAPI
+
         return SymbiotaAPI(base_url=cfg["base_url"], portal_name=portal_id)
     raise ValueError(f"Unknown api_name: {api_name!r}")
 
@@ -312,10 +364,14 @@ def generate_for_scenario(
         return
 
     save_fixture(query_data, api_name, f"query_{scenario_label}.{ext['query']}")
-    print(f"  [{api_name}/{scenario_label}] saved query_{scenario_label}.{ext['query']}")
+    print(
+        f"  [{api_name}/{scenario_label}] saved query_{scenario_label}.{ext['query']}"
+    )
 
     if api._is_empty(query_data):
-        print(f"  [{api_name}/{scenario_label}] query returned empty — skipping synonym fetch.")
+        print(
+            f"  [{api_name}/{scenario_label}] query returned empty — skipping synonym fetch."
+        )
         return
 
     # --- synonym_data ---
@@ -325,14 +381,20 @@ def generate_for_scenario(
         print(f"  [{api_name}/{scenario_label}] _fetch_synonym_data raised {e!r}")
         return
 
-    save_fixture(synonym_data, api_name, f"synonym_data_{scenario_label}.{ext['synonym_data']}")
-    print(f"  [{api_name}/{scenario_label}] saved synonym_data_{scenario_label}.{ext['synonym_data']}")
+    save_fixture(
+        synonym_data, api_name, f"synonym_data_{scenario_label}.{ext['synonym_data']}"
+    )
+    print(
+        f"  [{api_name}/{scenario_label}] saved synonym_data_{scenario_label}.{ext['synonym_data']}"
+    )
 
     # --- search_term_data ---
     try:
         search_term_data = api._fetch_synonym_search_term_data(query_data, synonym_data)
     except Exception as e:
-        print(f"  [{api_name}/{scenario_label}] _fetch_synonym_search_term_data raised {e!r}")
+        print(
+            f"  [{api_name}/{scenario_label}] _fetch_synonym_search_term_data raised {e!r}"
+        )
         return
 
     save_fixture(
@@ -340,15 +402,17 @@ def generate_for_scenario(
         api_name,
         f"search_term_data_{scenario_label}.{ext['search_term_data']}",
     )
-    print(f"  [{api_name}/{scenario_label}] saved search_term_data_{scenario_label}.{ext['search_term_data']}")
+    print(
+        f"  [{api_name}/{scenario_label}] saved search_term_data_{scenario_label}.{ext['search_term_data']}"
+    )
 
 
 def _scenario_items(scenario_map: dict, scenario_filter: str | None):
     """Return (label, species) pairs to generate, optionally filtered."""
     label_map = {
-        "accepted":    (scenario_map["accepted"],),
-        "synonym_a":   (scenario_map["synonym_a"],),
-        "synonym_b":   (scenario_map["synonym_b"],),
+        "accepted": (scenario_map["accepted"],),
+        "synonym_a": (scenario_map["synonym_a"],),
+        "synonym_b": (scenario_map["synonym_b"],),
         "nonexistent": (scenario_map["nonexistent"],),
     }
     if scenario_filter:
@@ -360,7 +424,9 @@ def _scenario_items(scenario_map: dict, scenario_filter: str | None):
     return [(k, v[0]) for k, v in label_map.items()]
 
 
-def generate_all(api_filter: str | None = None, scenario_filter: str | None = None) -> None:
+def generate_all(
+    api_filter: str | None = None, scenario_filter: str | None = None
+) -> None:
     # --- Non-Symbiota APIs ---
     non_symbiota = list(SCENARIOS.keys())
     if api_filter and not api_filter.startswith("symbiota"):
@@ -382,7 +448,11 @@ def generate_all(api_filter: str | None = None, scenario_filter: str | None = No
 
     if api_filter and api_filter.startswith("symbiota/"):
         portal_id = api_filter.split("/", 1)[1]
-        portals_to_run = {portal_id: SYMBIOTA_PORTALS[portal_id]} if portal_id in SYMBIOTA_PORTALS else {}
+        portals_to_run = (
+            {portal_id: SYMBIOTA_PORTALS[portal_id]}
+            if portal_id in SYMBIOTA_PORTALS
+            else {}
+        )
     else:
         portals_to_run = SYMBIOTA_PORTALS
 
@@ -399,7 +469,9 @@ def generate_all(api_filter: str | None = None, scenario_filter: str | None = No
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Generate API fixture files for unit tests.")
+    parser = argparse.ArgumentParser(
+        description="Generate API fixture files for unit tests."
+    )
     parser.add_argument(
         "--api",
         help=(
@@ -414,4 +486,4 @@ if __name__ == "__main__":
     )
     args = parser.parse_args()
     generate_all(api_filter=args.api, scenario_filter=args.scenario)
-    print("\nDone. Review each file in tests/APIs_pipe/fixtures/ before committing.")
+    print("\nDone. Review each file in tests/apis_pipe/fixtures/ before committing.")
