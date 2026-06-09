@@ -21,7 +21,7 @@ of those as a parameter:
 
     def test_something(self, _patched_accepted):
         result = _patched_accepted.get_synonyms("Amanita muscaria")
-        assert isinstance(result, list)
+        assert isinstance(result, pd.DataFrame)
 
 Tests that call compile methods directly (e.g. _compile_synonyms) take the
 data fixture and the api_instance and need no patching at all.
@@ -37,6 +37,7 @@ No tests in this file are collected directly by pytest because the filename
 does not start with ``test_``.
 """
 
+import pandas as pd
 import pytest
 
 from tests.apis_pipe.conftest import REQUIRED_ROW_KEYS
@@ -195,41 +196,55 @@ class BaseAPIUnitTests:
     #  get_synonyms orchestration — accepted scenario                      #
     # ------------------------------------------------------------------ #
 
-    def test_get_synonyms_returns_list_accepted(self, _patched_accepted):
-        assert isinstance(_patched_accepted.get_synonyms("Amanita muscaria"), list)
+    def test_get_synonyms_returns_dataframe_accepted(self, _patched_accepted):
+        result = _patched_accepted.get_synonyms("Amanita muscaria")
+        assert isinstance(result, pd.DataFrame), (
+            f"Expected pd.DataFrame, got {type(result)}"
+        )
 
     def test_get_synonyms_items_have_required_keys_accepted(self, _patched_accepted):
-        for item in _patched_accepted.get_synonyms("Amanita muscaria"):
-            missing = REQUIRED_ROW_KEYS - item.keys()
-            assert not missing, f"Row missing keys: {missing}"
+        result = _patched_accepted.get_synonyms("Amanita muscaria")
+        missing = REQUIRED_ROW_KEYS - set(result.columns)
+        assert not missing, f"DataFrame missing columns: {missing}"
 
     def test_get_synonyms_names_are_nonempty_strings_accepted(self, _patched_accepted):
-        for item in _patched_accepted.get_synonyms("Amanita muscaria"):
-            assert isinstance(item["name"], str) and item["name"].strip(), (
-                f"Empty or non-string name: {item['name']!r}"
+        result = _patched_accepted.get_synonyms("Amanita muscaria")
+        for row in result.to_dict("records"):
+            assert isinstance(row["genus"], str) and row["genus"].strip(), (
+                f"Empty or non-string genus: {row['genus']!r}"
+            )
+            assert isinstance(row["species"], str) and row["species"].strip(), (
+                f"Empty or non-string species: {row['species']!r}"
             )
 
     def test_get_synonyms_no_duplicate_names_accepted(self, _patched_accepted):
+        result = _patched_accepted.get_synonyms("Amanita muscaria")
         names = [
-            item["name"].lower()
-            for item in _patched_accepted.get_synonyms("Amanita muscaria")
+            (g.lower() + " " + s.lower())
+            for g, s in zip(result["genus"], result["species"])
         ]
         assert len(names) == len(set(names)), "Duplicate names in get_synonyms output"
 
     def test_get_synonyms_no_infraspecific_names_accepted(self, _patched_accepted):
-        for item in _patched_accepted.get_synonyms("Amanita muscaria"):
-            assert not _patched_accepted._is_infraspecific(item["name"]), (
-                f"Infraspecific name leaked into output: {item['name']!r}"
+        result = _patched_accepted.get_synonyms("Amanita muscaria")
+        for row in result.to_dict("records"):
+            name = row["genus"] + " " + row["species"]
+            assert not _patched_accepted._is_infraspecific(name), (
+                f"Infraspecific name leaked into output: {name!r}"
             )
 
     # ------------------------------------------------------------------ #
     #  get_synonyms — nonexistent scenario                                 #
     # ------------------------------------------------------------------ #
 
-    def test_get_synonyms_returns_empty_list_for_nonexistent(
+    def test_get_synonyms_returns_empty_dataframe_for_nonexistent(
         self, _patched_nonexistent
     ):
-        assert _patched_nonexistent.get_synonyms("Not species") == []
+        result = _patched_nonexistent.get_synonyms("Not species")
+        assert isinstance(result, pd.DataFrame), (
+            f"Expected pd.DataFrame, got {type(result)}"
+        )
+        assert result.empty, "Expected empty DataFrame for nonexistent species"
 
     # ------------------------------------------------------------------ #
     #  get_synonyms — synonym scenario: accepted name must appear          #
@@ -238,7 +253,8 @@ class BaseAPIUnitTests:
     def test_get_synonyms_synonym_input_contains_accepted_name(self, _patched_synonym):
         if not self.known_accepted_name:
             pytest.skip("known_accepted_name not set on this test class.")
-        names = {item["name"] for item in _patched_synonym.get_synonyms("synonym")}
+        result = _patched_synonym.get_synonyms("synonym")
+        names = set(result["genus"] + " " + result["species"])
         assert self.known_accepted_name in names, (
             f"Expected accepted name {self.known_accepted_name!r} in results, got {names}"
         )
@@ -265,15 +281,16 @@ class BaseAPIUnitTests:
         self, api_instance, mock_synonym_data_accepted
     ):
         for item in api_instance._compile_synonyms(mock_synonym_data_accepted):
-            assert not api_instance._is_infraspecific(item["name"]), (
-                f"Infraspecific name in compiled synonyms: {item['name']!r}"
+            name = item["genus"] + " " + item["species"]
+            assert not api_instance._is_infraspecific(name), (
+                f"Infraspecific name in compiled synonyms: {name!r}"
             )
 
     def test_compile_synonyms_no_duplicates(
         self, api_instance, mock_synonym_data_accepted
     ):
         names = [
-            item["name"].lower()
+            (item["genus"].lower() + " " + item["species"].lower())
             for item in api_instance._compile_synonyms(mock_synonym_data_accepted)
         ]
         assert len(names) == len(set(names)), (
@@ -320,8 +337,13 @@ class BaseAPIUnitTests:
         for item in api_instance._compile_synonym_search_term(
             mock_search_term_data_accepted
         ):
-            assert isinstance(item["name"], str) and item["name"].strip(), (
-                f"Empty name in search term result: {item!r}"
+            genus = item["genus"]
+            species = item["species"]
+            assert isinstance(genus, str) and genus.strip(), (
+                f"Empty genus in search term result: {item!r}"
+            )
+            assert isinstance(species, str) and species.strip(), (
+                f"Empty species in search term result: {item!r}"
             )
 
     def test_compile_search_term_empty_input_returns_empty(
@@ -335,7 +357,7 @@ class BaseAPIUnitTests:
         if not self.known_accepted_name:
             pytest.skip("known_accepted_name not set on this test class.")
         names = {
-            item["name"]
+            item["genus"] + " " + item["species"]
             for item in api_instance._compile_synonym_search_term(
                 mock_search_term_data_synonym
             )
@@ -388,8 +410,8 @@ class BaseAPIUnitTests:
         st_mock.return_value = mock_search_term_data_synonym_b
         result_b = api_instance.get_synonyms("synonym_b")
 
-        names_a = {item["name"] for item in result_a}
-        names_b = {item["name"] for item in result_b}
+        names_a = set(result_a["genus"] + " " + result_a["species"])
+        names_b = set(result_b["genus"] + " " + result_b["species"])
         assert names_a == names_b, (
             f"Symmetric search mismatch.\n"
             f"Only in synonym_a result: {names_a - names_b}\n"

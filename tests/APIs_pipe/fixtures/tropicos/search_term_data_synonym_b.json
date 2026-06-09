@@ -1,0 +1,22 @@
+[
+  {
+    "NameId": 3600018,
+    "ScientificName": "Betula pendula",
+    "ScientificNameWithAuthors": "Betula pendula Roth",
+    "Family": "Betulaceae",
+    "SynonymCount": "7",
+    "AcceptedNameCount": "0",
+    "Rank": "species",
+    "RankAbbreviation": "sp.",
+    "NomenclatureStatusName": "No opinion",
+    "Symbol": "",
+    "Genus": "Betula",
+    "SpeciesEpithet": "pendula",
+    "Source": "http://www.tropicos.org/Name/3600018",
+    "Citation": "Tropicos.org. Missouri Botanical Garden. 09 Jun 2026 &lt;http://www.tropicos.org/Name/3600018&gt;",
+    "Copyright": "© 2026 Missouri Botanical Garden - 4344 Shaw Boulevard - Saint Louis, Missouri 63110",
+    "Author": "Roth",
+    "NamePublishedCitation": "Tentamen Florae Germanicae 1: 405. 1788. (Tent. Fl. Germ.) ",
+    "TypeSpecimens": []
+  }
+]

@@ -137,7 +137,8 @@ class TestGenBankUnitTests(BaseAPIUnitTests):
         elem = ET.fromstring(xml_str)
         result = api_instance._compile_synonym_search_term(elem)
         assert len(result) == 1
-        assert result[0]["name"] == "Amanita muscaria"
+        assert result[0]["genus"] == "Amanita"
+        assert result[0]["species"] == "muscaria"
 
 
 class TestGenBankIntegrationTests(BaseAPIIntegrationTests):

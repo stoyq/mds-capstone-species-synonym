@@ -1,0 +1,10 @@
+{
+  "author": "L.",
+  "class": "gov.usgs.itis.itis_service.data.SvcItisTerm",
+  "commonNames": [
+    "northern red oak"
+  ],
+  "nameUsage": "accepted",
+  "scientificName": "Quercus rubra",
+  "tsn": "19408"
+}

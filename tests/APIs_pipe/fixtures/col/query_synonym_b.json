@@ -1,0 +1,166 @@
+{
+  "offset": 0,
+  "limit": 10,
+  "total": 1,
+  "result": [
+    {
+      "id": "SFDVF",
+      "classification": [
+        {
+          "id": "CS5HF",
+          "name": "Eukaryota",
+          "authorship": "(Chatton, 1925) Whittaker & Margulis, 1978",
+          "rank": "domain",
+          "status": "accepted",
+          "labelHtml": "Eukaryota (Chatton, 1925) Whittaker & Margulis, 1978"
+        },
+        {
+          "id": "P",
+          "name": "Plantae",
+          "rank": "kingdom",
+          "status": "accepted",
+          "labelHtml": "Plantae"
+        },
+        {
+          "id": "CMQ8S",
+          "name": "Pteridobiotina",
+          "authorship": "Britton & Brown",
+          "rank": "subkingdom",
+          "status": "accepted",
+          "labelHtml": "Pteridobiotina Britton & Brown"
+        },
+        {
+          "id": "TP",
+          "name": "Tracheophyta",
+          "rank": "phylum",
+          "status": "accepted",
+          "labelHtml": "Tracheophyta"
+        },
+        {
+          "id": "MG",
+          "name": "Magnoliopsida",
+          "rank": "class",
+          "status": "accepted",
+          "labelHtml": "Magnoliopsida"
+        },
+        {
+          "id": "384",
+          "name": "Fagales",
+          "authorship": "Engl.",
+          "rank": "order",
+          "code": "botanical",
+          "status": "accepted",
+          "labelHtml": "Fagales Engl."
+        },
+        {
+          "id": "NPBN9",
+          "name": "Fagaceae",
+          "authorship": "Dumort.",
+          "rank": "family",
+          "code": "botanical",
+          "status": "accepted",
+          "labelHtml": "Fagaceae Dumort."
+        },
+        {
+          "id": "V58RW",
+          "name": "Quercoideae",
+          "authorship": "Irvine",
+          "rank": "subfamily",
+          "code": "botanical",
+          "status": "accepted",
+          "labelHtml": "Quercoideae Irvine"
+        },
+        {
+          "id": "8W2YL",
+          "name": "Quercus",
+          "authorship": "L.",
+          "rank": "genus",
+          "code": "botanical",
+          "status": "accepted",
+          "labelHtml": "<i>Quercus</i> L."
+        },
+        {
+          "id": "4R5YN",
+          "name": "Quercus robur",
+          "authorship": "L.",
+          "rank": "species",
+          "code": "botanical",
+          "status": "accepted",
+          "labelHtml": "<i>Quercus robur</i> L."
+        },
+        {
+          "id": "SFDVF",
+          "name": "Quercus feminea",
+          "authorship": "Mill.",
+          "rank": "species",
+          "code": "botanical",
+          "status": "synonym",
+          "labelHtml": "<i>Quercus feminea</i> Mill."
+        }
+      ],
+      "usage": {
+        "created": "2026-05-15T23:18:53.489515",
+        "createdBy": 466,
+        "modified": "2026-05-15T23:18:53.489515",
+        "modifiedBy": 466,
+        "datasetKey": 315192,
+        "id": "SFDVF",
+        "sectorKey": 2172,
+        "verbatimSourceKey": 324581529,
+        "name": {
+          "created": "2026-05-15T23:18:53.489515",
+          "createdBy": 466,
+          "modified": "2026-05-15T23:18:53.489515",
+          "modifiedBy": 466,
+          "datasetKey": 315192,
+          "id": "~Uw7",
+          "sectorKey": 2172,
+          "verbatimSourceKey": 324581529,
+          "namesIndexId": 18875714,
+          "namesIndexType": "exact",
+          "scientificName": "Quercus feminea",
+          "authorship": "Mill.",
+          "rank": "species",
+          "genus": "Quercus",
+          "specificEpithet": "feminea",
+          "combinationAuthorship": {
+            "authors": [
+              "Mill."
+            ]
+          },
+          "code": "botanical",
+          "origin": "source",
+          "type": "scientific",
+          "link": "http://reflora.jbrj.gov.br/reflora/listaBrasil/FichaPublicaTaxonUC/FichaPublicaTaxonUC.do?id=FB613397",
+          "remarks": "VARIANTE_ORTOGRAFICA",
+          "parsed": true
+        },
+        "status": "synonym",
+        "origin": "source",
+        "parentId": "4R5YN",
+        "accepted": {
+          "id": "4R5YN",
+          "name": {
+            "scientificName": "Quercus robur",
+            "authorship": "L.",
+            "rank": "species",
+            "code": "botanical",
+            "type": "scientific",
+            "parsed": false
+          },
+          "status": "accepted",
+          "label": "Quercus robur L.",
+          "labelHtml": "<i>Quercus robur</i> L."
+        },
+        "label": "Quercus feminea Mill.",
+        "labelHtml": "<i>Quercus feminea</i> Mill.",
+        "merged": true
+      },
+      "sectorDatasetKey": 2031,
+      "sectorPublisherKey": "838537fc-4aeb-4980-8b58-97fbdcd1d91a",
+      "group": "angiosperms"
+    }
+  ],
+  "empty": false,
+  "last": true
+}

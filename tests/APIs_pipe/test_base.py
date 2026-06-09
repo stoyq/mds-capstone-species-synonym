@@ -11,7 +11,8 @@ import xml.etree.ElementTree as ET
 import pytest
 
 from scripts.apis_pipe.base import SpeciesAPI
-from tests.apis_pipe.conftest import REQUIRED_ROW_KEYS
+from scripts.apis_pipe.config import GBIF_PORTAL
+from scripts.utils.schema import SYNONYM_COLUMNS, UNAVAILABLE
 
 
 # Minimal concrete subclass that satisfies all abstract requirements so that
@@ -116,27 +117,48 @@ def test_is_infraspecific_returns_false_for_binomials(api, name):
 # ------------------------------------------------------------------ #
 
 
-def test_format_row_contains_all_required_keys(api):
-    row = api._format_row(name="Amanita muscaria")
-    assert REQUIRED_ROW_KEYS.issubset(row.keys())
+def test_format_row_contains_all_schema_columns(api):
+    row = api._format_row(
+        api_name=GBIF_PORTAL.display_name,
+        genus="Amanita",
+        species="muscaria",
+        api_internal_id="123",
+    )
+    assert set(SYNONYM_COLUMNS).issubset(row.keys())
 
 
-def test_format_row_name_is_set(api):
-    row = api._format_row(name="Amanita muscaria")
-    assert row["name"] == "Amanita muscaria"
+def test_format_row_required_fields_are_set(api):
+    row = api._format_row(
+        api_name=GBIF_PORTAL.display_name,
+        genus="Amanita",
+        species="muscaria",
+        api_internal_id="123",
+    )
+    assert row["api_name"] == GBIF_PORTAL.display_name
+    assert row["genus"] == "Amanita"
+    assert row["species"] == "muscaria"
+    assert row["api_internal_id"] == "123"
 
 
-def test_format_row_defaults_are_u(api):
-    row = api._format_row(name="Amanita muscaria")
-    assert row["author"] == "U"
-    assert row["publication_year"] == "U"
-    assert row["publication_name"] == "U"
-    assert row["api_link"] == "U"
+def test_format_row_optional_fields_default_to_unavailable(api):
+    row = api._format_row(
+        api_name=GBIF_PORTAL.display_name,
+        genus="Amanita",
+        species="muscaria",
+        api_internal_id="123",
+    )
+    assert row["author"] == UNAVAILABLE
+    assert row["publication_year"] == UNAVAILABLE
+    assert row["publication_name"] == UNAVAILABLE
+    assert row["api_link"] == UNAVAILABLE
 
 
 def test_format_row_explicit_values_override_defaults(api):
     row = api._format_row(
-        name="Amanita muscaria",
+        api_name=GBIF_PORTAL.display_name,
+        genus="Amanita",
+        species="muscaria",
+        api_internal_id="123",
         author="(L.) Lam.",
         publication_year="1783",
         publication_name="Encycl. Méth. Bot.",
@@ -148,9 +170,35 @@ def test_format_row_explicit_values_override_defaults(api):
     assert row["api_link"] == "https://example.com/12345"
 
 
-def test_format_row_none_values_stored_as_none(api):
-    row = api._format_row(name="Amanita muscaria", author=None)
-    assert row["author"] is None
+def test_format_row_none_value_raises_type_error(api):
+    with pytest.raises(TypeError):
+        api._format_row(
+            api_name=GBIF_PORTAL.display_name,
+            genus="Amanita",
+            species="muscaria",
+            api_internal_id="123",
+            author=None,
+        )
+
+
+# ------------------------------------------------------------------ #
+#  _extract_genus_species                                              #
+# ------------------------------------------------------------------ #
+
+
+def test_extract_genus_species_returns_genus_and_species(api):
+    assert api._extract_genus_species("Amanita muscaria") == ("Amanita", "muscaria")
+
+
+def test_extract_genus_species_raises_for_single_token(api):
+    with pytest.raises(ValueError):
+        api._extract_genus_species("Amanita")
+
+
+def test_extract_genus_species_uses_first_two_tokens_for_infraspecific(api):
+    genus, species = api._extract_genus_species("Amanita muscaria var. flavivolvata")
+    assert genus == "Amanita"
+    assert species == "muscaria"
 
 
 # ------------------------------------------------------------------ #

@@ -1,0 +1,51 @@
+{
+  "created": "2026-04-14T22:06:17.246189",
+  "createdBy": 102,
+  "modified": "2026-04-14T22:06:17.246189",
+  "modifiedBy": 102,
+  "datasetKey": 315192,
+  "id": "5KTTT",
+  "sectorKey": 66228,
+  "verbatimSourceKey": 320785028,
+  "name": {
+    "created": "2026-04-14T22:06:17.246189",
+    "createdBy": 102,
+    "modified": "2026-04-14T22:06:17.246189",
+    "modifiedBy": 102,
+    "datasetKey": 315192,
+    "id": "Ln_OIFC9MDQ334NwDRdN0",
+    "sectorKey": 66228,
+    "verbatimSourceKey": 320785028,
+    "namesIndexId": 18940905,
+    "namesIndexType": "variant",
+    "scientificName": "Quercus robur subsp. robur",
+    "rank": "subspecies",
+    "genus": "Quercus",
+    "specificEpithet": "robur",
+    "infraspecificEpithet": "robur",
+    "code": "botanical",
+    "publishedInId": "1235c169-15b9-4cb8-8e21-92ef1c9d4aa8",
+    "publishedInPage": "996",
+    "origin": "source",
+    "type": "scientific",
+    "link": "http://www.worldplants.de/?deeplink=Quercus-robur-subsp.-robur",
+    "merged": false,
+    "parsed": true
+  },
+  "status": "accepted",
+  "origin": "source",
+  "parentId": "4R5YN",
+  "identifier": [
+    "wfo:wfo-0000292948-2025-12",
+    "grin:sp:402765",
+    "inat:https://www.inaturalist.org/taxa/748394",
+    "wikidata:Q21384336"
+  ],
+  "link": "http://www.worldplants.de/?deeplink=Quercus-robur-subsp.-robur",
+  "referenceIds": [
+    "1235c169-15b9-4cb8-8e21-92ef1c9d4aa8"
+  ],
+  "label": "Quercus robur subsp. robur",
+  "labelHtml": "<i>Quercus robur</i> subsp. <i>robur</i>",
+  "merged": false
+}

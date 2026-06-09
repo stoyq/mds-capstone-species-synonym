@@ -1,0 +1,53 @@
+{
+  "created": "2026-04-14T22:05:53.134642",
+  "createdBy": 102,
+  "modified": "2026-04-14T22:05:53.134642",
+  "modifiedBy": 102,
+  "datasetKey": 315192,
+  "id": "4R5YN",
+  "sectorKey": 66228,
+  "verbatimSourceKey": 320776883,
+  "name": {
+    "created": "2026-04-14T22:05:53.134642",
+    "createdBy": 102,
+    "modified": "2026-04-14T22:05:53.134642",
+    "modifiedBy": 102,
+    "datasetKey": 315192,
+    "id": "O3PF8o6GnVvM2OAvyXqEP1",
+    "sectorKey": 66228,
+    "verbatimSourceKey": 320776883,
+    "namesIndexId": 18938128,
+    "namesIndexType": "exact",
+    "scientificName": "Quercus robur",
+    "authorship": "L.",
+    "rank": "species",
+    "genus": "Quercus",
+    "specificEpithet": "robur",
+    "combinationAuthorship": {
+      "authors": [
+        "L."
+      ]
+    },
+    "code": "botanical",
+    "publishedInId": "58d80489-b216-4ebf-b05a-22945345c325",
+    "origin": "source",
+    "type": "scientific",
+    "link": "http://www.worldplants.de/?deeplink=Quercus-robur",
+    "merged": false,
+    "parsed": true
+  },
+  "status": "accepted",
+  "origin": "source",
+  "parentId": "8W2YL",
+  "identifier": [
+    "wfo:wfo-0000292858-2025-12",
+    "grin:sp:30739"
+  ],
+  "link": "http://www.worldplants.de/?deeplink=Quercus-robur",
+  "referenceIds": [
+    "58d80489-b216-4ebf-b05a-22945345c325"
+  ],
+  "label": "Quercus robur L.",
+  "labelHtml": "<i>Quercus robur</i> L.",
+  "merged": false
+}

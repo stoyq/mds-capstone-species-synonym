@@ -1,0 +1,1052 @@
+{
+  "version": 2.0,
+  "run_date": "2026-06-09T23:03:12.734Z",
+  "query": "SELECT DISTINCT `names`.* FROM `names` WHERE (`names`.`id` IN (1150, 1344, 25899, 25900, 25901, 25902, 25904, 25909, 25910, 60259)) AND (`names`.`correct_spelling_id` IS NULL) AND (`names`.`correct_spelling_id` IS NULL) ORDER BY `names`.`id` ASC",
+  "number_of_records": 9,
+  "number_of_pages": 1,
+  "page_number": 1,
+  "results": [
+    {
+      "id": 1150,
+      "type": "name",
+      "name": "Agaricus arvensis",
+      "author": "Schaeff.",
+      "rank": "species",
+      "deprecated": false,
+      "misspelled": false,
+      "citation": "<a href=\"https://www.biodiversitylibrary.org/page/3887555\"><cite>Fung. Bavar. Palat.</cite> 4: 310</a> (1774)",
+      "notes": "Sanctioning author: Fries",
+      "created_at": "2007-05-11T03:26:21.000Z",
+      "updated_at": "2025-04-02T18:02:23.000Z",
+      "number_of_views": 2013,
+      "last_viewed": "2026-02-21T23:10:14.000Z",
+      "ok_for_export": true,
+      "parents": [
+        {
+          "name": "Eukarya",
+          "rank": "domain"
+        },
+        {
+          "name": "Fungi",
+          "rank": "kingdom"
+        },
+        {
+          "name": "Basidiomycota",
+          "rank": "phylum"
+        },
+        {
+          "name": "Agaricomycetes",
+          "rank": "class"
+        },
+        {
+          "name": "Agaricales",
+          "rank": "order"
+        },
+        {
+          "name": "Agaricaceae",
+          "rank": "family"
+        }
+      ],
+      "synonyms": [
+        {
+          "id": 1344,
+          "name": "Agaricus fissuratus",
+          "author": "(F.H. Møller) F.H. Møller",
+          "rank": "species",
+          "synonym_id": 3162
+        },
+        {
+          "id": 25899,
+          "name": "Agaricus exquisitus",
+          "author": "Vittad.",
+          "rank": "species",
+          "deprecated": true,
+          "synonym_id": 3162
+        },
+        {
+          "id": 25900,
+          "name": "Agaricus leucotrichus",
+          "author": "(F.H. Møller) F.H. Møller",
+          "rank": "species",
+          "deprecated": true,
+          "synonym_id": 3162
+        },
+        {
+          "id": 25901,
+          "name": "Phaeomarasmius chiliotrichi",
+          "author": "Singer",
+          "rank": "species",
+          "deprecated": true,
+          "synonym_id": 3162
+        },
+        {
+          "id": 25902,
+          "name": "Phaeomarasmius exquisitus",
+          "author": "(Berk.) Raithelh.",
+          "rank": "species",
+          "deprecated": true,
+          "synonym_id": 3162
+        },
+        {
+          "id": 25904,
+          "name": "Psalliota arvensis",
+          "author": "(Schaeff.) Gillet",
+          "rank": "species",
+          "deprecated": true,
+          "synonym_id": 3162
+        },
+        {
+          "id": 25909,
+          "name": "Psalliota fissurata",
+          "author": "F.H. Møller",
+          "rank": "species",
+          "deprecated": true,
+          "synonym_id": 3162
+        },
+        {
+          "id": 25910,
+          "name": "Psalliota leucotricha",
+          "author": "F.H. Møller",
+          "rank": "species",
+          "deprecated": true,
+          "synonym_id": 3162
+        },
+        {
+          "id": 60259,
+          "name": "Agaricus arvenis",
+          "rank": "species",
+          "deprecated": true,
+          "misspelled": true,
+          "synonym_id": 3162
+        }
+      ],
+      "comments": [
+        {
+          "id": 197244,
+          "summary": "In comparison to <a href=\"https://mushroomobserver.org/lookups/lookup_name/Agaricus+fissuratus\"><i>Agaricus fissuratus</i></a>",
+          "content": "Both names are European in origin and the distinction is primarily based on spore size according to Kerrigan&#8217;s &#8220;Agaricus of North America&#8221;.  Both species occur in the US as well.  They probably should NOT be listed as synonyms in MO despite their being synonymized in both Index Fungorum and Mycobank.",
+          "created_at": "2023-06-25T18:23:52.000Z",
+          "updated_at": "2023-06-25T18:25:09.000Z",
+          "owner": {
+            "id": 1,
+            "login_name": "nathan",
+            "legal_name": "Nathan Wilson"
+          }
+        }
+      ]
+    },
+    {
+      "id": 1344,
+      "type": "name",
+      "name": "Agaricus fissuratus",
+      "author": "(F.H. Møller) F.H. Møller",
+      "rank": "species",
+      "deprecated": false,
+      "misspelled": false,
+      "citation": "Friesia 4(3): 204 (1952)",
+      "created_at": "2007-06-19T05:53:23.000Z",
+      "updated_at": "2025-04-02T18:08:18.000Z",
+      "number_of_views": 493,
+      "last_viewed": "2025-11-14T21:17:34.000Z",
+      "ok_for_export": true,
+      "parents": [
+        {
+          "name": "Eukarya",
+          "rank": "domain"
+        },
+        {
+          "name": "Fungi",
+          "rank": "kingdom"
+        },
+        {
+          "name": "Basidiomycota",
+          "rank": "phylum"
+        },
+        {
+          "name": "Agaricomycetes",
+          "rank": "class"
+        },
+        {
+          "name": "Agaricales",
+          "rank": "order"
+        },
+        {
+          "name": "Agaricaceae",
+          "rank": "family"
+        }
+      ],
+      "synonyms": [
+        {
+          "id": 1150,
+          "name": "Agaricus arvensis",
+          "author": "Schaeff.",
+          "rank": "species",
+          "synonym_id": 3162
+        },
+        {
+          "id": 25899,
+          "name": "Agaricus exquisitus",
+          "author": "Vittad.",
+          "rank": "species",
+          "deprecated": true,
+          "synonym_id": 3162
+        },
+        {
+          "id": 25900,
+          "name": "Agaricus leucotrichus",
+          "author": "(F.H. Møller) F.H. Møller",
+          "rank": "species",
+          "deprecated": true,
+          "synonym_id": 3162
+        },
+        {
+          "id": 25901,
+          "name": "Phaeomarasmius chiliotrichi",
+          "author": "Singer",
+          "rank": "species",
+          "deprecated": true,
+          "synonym_id": 3162
+        },
+        {
+          "id": 25902,
+          "name": "Phaeomarasmius exquisitus",
+          "author": "(Berk.) Raithelh.",
+          "rank": "species",
+          "deprecated": true,
+          "synonym_id": 3162
+        },
+        {
+          "id": 25904,
+          "name": "Psalliota arvensis",
+          "author": "(Schaeff.) Gillet",
+          "rank": "species",
+          "deprecated": true,
+          "synonym_id": 3162
+        },
+        {
+          "id": 25909,
+          "name": "Psalliota fissurata",
+          "author": "F.H. Møller",
+          "rank": "species",
+          "deprecated": true,
+          "synonym_id": 3162
+        },
+        {
+          "id": 25910,
+          "name": "Psalliota leucotricha",
+          "author": "F.H. Møller",
+          "rank": "species",
+          "deprecated": true,
+          "synonym_id": 3162
+        },
+        {
+          "id": 60259,
+          "name": "Agaricus arvenis",
+          "rank": "species",
+          "deprecated": true,
+          "misspelled": true,
+          "synonym_id": 3162
+        }
+      ],
+      "comments": [
+        {
+          "id": 197245,
+          "summary": "In comparison to <a href=\"https://mushroomobserver.org/lookups/lookup_name/Agaricus+arvensis\"><i>Agaricus arvensis</i></a>",
+          "content": "Both names are European in origin and the distinction is primarily based on spore size according to Kerrigan&#8217;s &#8220;Agaricus of North America&#8221;.  Both species occur in the US as well.  They probably should NOT be listed as synonyms in MO despite their being synonymized in both Index Fungorum and Mycobank.",
+          "created_at": "2023-06-25T18:24:36.000Z",
+          "updated_at": "2023-06-25T18:24:36.000Z",
+          "owner": {
+            "id": 1,
+            "login_name": "nathan",
+            "legal_name": "Nathan Wilson"
+          }
+        }
+      ]
+    },
+    {
+      "id": 25899,
+      "type": "name",
+      "name": "Agaricus exquisitus",
+      "author": "Vittad.",
+      "rank": "species",
+      "deprecated": true,
+      "misspelled": false,
+      "created_at": "2011-03-15T18:40:40.000Z",
+      "updated_at": "2026-04-28T18:32:30.000Z",
+      "number_of_views": 102,
+      "last_viewed": "2022-02-02T11:09:36.000Z",
+      "ok_for_export": true,
+      "parents": [
+        {
+          "name": "Eukarya",
+          "rank": "domain"
+        },
+        {
+          "name": "Fungi",
+          "rank": "kingdom"
+        },
+        {
+          "name": "Basidiomycota",
+          "rank": "phylum"
+        },
+        {
+          "name": "Agaricomycetes",
+          "rank": "class"
+        },
+        {
+          "name": "Agaricales",
+          "rank": "order"
+        },
+        {
+          "name": "Agaricaceae",
+          "rank": "family"
+        }
+      ],
+      "synonyms": [
+        {
+          "id": 1150,
+          "name": "Agaricus arvensis",
+          "author": "Schaeff.",
+          "rank": "species",
+          "synonym_id": 3162
+        },
+        {
+          "id": 1344,
+          "name": "Agaricus fissuratus",
+          "author": "(F.H. Møller) F.H. Møller",
+          "rank": "species",
+          "synonym_id": 3162
+        },
+        {
+          "id": 25900,
+          "name": "Agaricus leucotrichus",
+          "author": "(F.H. Møller) F.H. Møller",
+          "rank": "species",
+          "deprecated": true,
+          "synonym_id": 3162
+        },
+        {
+          "id": 25901,
+          "name": "Phaeomarasmius chiliotrichi",
+          "author": "Singer",
+          "rank": "species",
+          "deprecated": true,
+          "synonym_id": 3162
+        },
+        {
+          "id": 25902,
+          "name": "Phaeomarasmius exquisitus",
+          "author": "(Berk.) Raithelh.",
+          "rank": "species",
+          "deprecated": true,
+          "synonym_id": 3162
+        },
+        {
+          "id": 25904,
+          "name": "Psalliota arvensis",
+          "author": "(Schaeff.) Gillet",
+          "rank": "species",
+          "deprecated": true,
+          "synonym_id": 3162
+        },
+        {
+          "id": 25909,
+          "name": "Psalliota fissurata",
+          "author": "F.H. Møller",
+          "rank": "species",
+          "deprecated": true,
+          "synonym_id": 3162
+        },
+        {
+          "id": 25910,
+          "name": "Psalliota leucotricha",
+          "author": "F.H. Møller",
+          "rank": "species",
+          "deprecated": true,
+          "synonym_id": 3162
+        },
+        {
+          "id": 60259,
+          "name": "Agaricus arvenis",
+          "rank": "species",
+          "deprecated": true,
+          "misspelled": true,
+          "synonym_id": 3162
+        }
+      ]
+    },
+    {
+      "id": 25900,
+      "type": "name",
+      "name": "Agaricus leucotrichus",
+      "author": "(F.H. Møller) F.H. Møller",
+      "rank": "species",
+      "deprecated": true,
+      "misspelled": false,
+      "created_at": "2011-03-15T18:40:40.000Z",
+      "updated_at": "2026-04-28T18:32:30.000Z",
+      "number_of_views": 164,
+      "last_viewed": "2021-03-03T08:37:12.000Z",
+      "ok_for_export": true,
+      "parents": [
+        {
+          "name": "Eukarya",
+          "rank": "domain"
+        },
+        {
+          "name": "Fungi",
+          "rank": "kingdom"
+        },
+        {
+          "name": "Basidiomycota",
+          "rank": "phylum"
+        },
+        {
+          "name": "Agaricomycetes",
+          "rank": "class"
+        },
+        {
+          "name": "Agaricales",
+          "rank": "order"
+        },
+        {
+          "name": "Agaricaceae",
+          "rank": "family"
+        }
+      ],
+      "synonyms": [
+        {
+          "id": 1150,
+          "name": "Agaricus arvensis",
+          "author": "Schaeff.",
+          "rank": "species",
+          "synonym_id": 3162
+        },
+        {
+          "id": 1344,
+          "name": "Agaricus fissuratus",
+          "author": "(F.H. Møller) F.H. Møller",
+          "rank": "species",
+          "synonym_id": 3162
+        },
+        {
+          "id": 25899,
+          "name": "Agaricus exquisitus",
+          "author": "Vittad.",
+          "rank": "species",
+          "deprecated": true,
+          "synonym_id": 3162
+        },
+        {
+          "id": 25901,
+          "name": "Phaeomarasmius chiliotrichi",
+          "author": "Singer",
+          "rank": "species",
+          "deprecated": true,
+          "synonym_id": 3162
+        },
+        {
+          "id": 25902,
+          "name": "Phaeomarasmius exquisitus",
+          "author": "(Berk.) Raithelh.",
+          "rank": "species",
+          "deprecated": true,
+          "synonym_id": 3162
+        },
+        {
+          "id": 25904,
+          "name": "Psalliota arvensis",
+          "author": "(Schaeff.) Gillet",
+          "rank": "species",
+          "deprecated": true,
+          "synonym_id": 3162
+        },
+        {
+          "id": 25909,
+          "name": "Psalliota fissurata",
+          "author": "F.H. Møller",
+          "rank": "species",
+          "deprecated": true,
+          "synonym_id": 3162
+        },
+        {
+          "id": 25910,
+          "name": "Psalliota leucotricha",
+          "author": "F.H. Møller",
+          "rank": "species",
+          "deprecated": true,
+          "synonym_id": 3162
+        },
+        {
+          "id": 60259,
+          "name": "Agaricus arvenis",
+          "rank": "species",
+          "deprecated": true,
+          "misspelled": true,
+          "synonym_id": 3162
+        }
+      ]
+    },
+    {
+      "id": 25901,
+      "type": "name",
+      "name": "Phaeomarasmius chiliotrichi",
+      "author": "Singer",
+      "rank": "species",
+      "deprecated": true,
+      "misspelled": false,
+      "created_at": "2011-03-15T18:40:40.000Z",
+      "updated_at": "2026-04-28T18:32:30.000Z",
+      "number_of_views": 40,
+      "last_viewed": "2019-10-30T07:14:11.000Z",
+      "ok_for_export": true,
+      "parents": [
+        {
+          "name": "Eukarya",
+          "rank": "domain"
+        },
+        {
+          "name": "Fungi",
+          "rank": "kingdom"
+        },
+        {
+          "name": "Basidiomycota",
+          "rank": "phylum"
+        },
+        {
+          "name": "Agaricomycetes",
+          "rank": "class"
+        },
+        {
+          "name": "Agaricales",
+          "rank": "order"
+        },
+        {
+          "name": "Agaricaceae",
+          "rank": "family"
+        }
+      ],
+      "synonyms": [
+        {
+          "id": 1150,
+          "name": "Agaricus arvensis",
+          "author": "Schaeff.",
+          "rank": "species",
+          "synonym_id": 3162
+        },
+        {
+          "id": 1344,
+          "name": "Agaricus fissuratus",
+          "author": "(F.H. Møller) F.H. Møller",
+          "rank": "species",
+          "synonym_id": 3162
+        },
+        {
+          "id": 25899,
+          "name": "Agaricus exquisitus",
+          "author": "Vittad.",
+          "rank": "species",
+          "deprecated": true,
+          "synonym_id": 3162
+        },
+        {
+          "id": 25900,
+          "name": "Agaricus leucotrichus",
+          "author": "(F.H. Møller) F.H. Møller",
+          "rank": "species",
+          "deprecated": true,
+          "synonym_id": 3162
+        },
+        {
+          "id": 25902,
+          "name": "Phaeomarasmius exquisitus",
+          "author": "(Berk.) Raithelh.",
+          "rank": "species",
+          "deprecated": true,
+          "synonym_id": 3162
+        },
+        {
+          "id": 25904,
+          "name": "Psalliota arvensis",
+          "author": "(Schaeff.) Gillet",
+          "rank": "species",
+          "deprecated": true,
+          "synonym_id": 3162
+        },
+        {
+          "id": 25909,
+          "name": "Psalliota fissurata",
+          "author": "F.H. Møller",
+          "rank": "species",
+          "deprecated": true,
+          "synonym_id": 3162
+        },
+        {
+          "id": 25910,
+          "name": "Psalliota leucotricha",
+          "author": "F.H. Møller",
+          "rank": "species",
+          "deprecated": true,
+          "synonym_id": 3162
+        },
+        {
+          "id": 60259,
+          "name": "Agaricus arvenis",
+          "rank": "species",
+          "deprecated": true,
+          "misspelled": true,
+          "synonym_id": 3162
+        }
+      ]
+    },
+    {
+      "id": 25902,
+      "type": "name",
+      "name": "Phaeomarasmius exquisitus",
+      "author": "(Berk.) Raithelh.",
+      "rank": "species",
+      "deprecated": true,
+      "misspelled": false,
+      "created_at": "2011-03-15T18:40:41.000Z",
+      "updated_at": "2026-04-28T18:32:30.000Z",
+      "number_of_views": 68,
+      "last_viewed": "2021-09-28T18:36:37.000Z",
+      "ok_for_export": true,
+      "parents": [
+        {
+          "name": "Eukarya",
+          "rank": "domain"
+        },
+        {
+          "name": "Fungi",
+          "rank": "kingdom"
+        },
+        {
+          "name": "Basidiomycota",
+          "rank": "phylum"
+        },
+        {
+          "name": "Agaricomycetes",
+          "rank": "class"
+        },
+        {
+          "name": "Agaricales",
+          "rank": "order"
+        },
+        {
+          "name": "Agaricaceae",
+          "rank": "family"
+        }
+      ],
+      "synonyms": [
+        {
+          "id": 1150,
+          "name": "Agaricus arvensis",
+          "author": "Schaeff.",
+          "rank": "species",
+          "synonym_id": 3162
+        },
+        {
+          "id": 1344,
+          "name": "Agaricus fissuratus",
+          "author": "(F.H. Møller) F.H. Møller",
+          "rank": "species",
+          "synonym_id": 3162
+        },
+        {
+          "id": 25899,
+          "name": "Agaricus exquisitus",
+          "author": "Vittad.",
+          "rank": "species",
+          "deprecated": true,
+          "synonym_id": 3162
+        },
+        {
+          "id": 25900,
+          "name": "Agaricus leucotrichus",
+          "author": "(F.H. Møller) F.H. Møller",
+          "rank": "species",
+          "deprecated": true,
+          "synonym_id": 3162
+        },
+        {
+          "id": 25901,
+          "name": "Phaeomarasmius chiliotrichi",
+          "author": "Singer",
+          "rank": "species",
+          "deprecated": true,
+          "synonym_id": 3162
+        },
+        {
+          "id": 25904,
+          "name": "Psalliota arvensis",
+          "author": "(Schaeff.) Gillet",
+          "rank": "species",
+          "deprecated": true,
+          "synonym_id": 3162
+        },
+        {
+          "id": 25909,
+          "name": "Psalliota fissurata",
+          "author": "F.H. Møller",
+          "rank": "species",
+          "deprecated": true,
+          "synonym_id": 3162
+        },
+        {
+          "id": 25910,
+          "name": "Psalliota leucotricha",
+          "author": "F.H. Møller",
+          "rank": "species",
+          "deprecated": true,
+          "synonym_id": 3162
+        },
+        {
+          "id": 60259,
+          "name": "Agaricus arvenis",
+          "rank": "species",
+          "deprecated": true,
+          "misspelled": true,
+          "synonym_id": 3162
+        }
+      ]
+    },
+    {
+      "id": 25904,
+      "type": "name",
+      "name": "Psalliota arvensis",
+      "author": "(Schaeff.) Gillet",
+      "rank": "species",
+      "deprecated": true,
+      "misspelled": false,
+      "created_at": "2011-03-15T18:40:41.000Z",
+      "updated_at": "2026-04-28T18:32:30.000Z",
+      "number_of_views": 53,
+      "last_viewed": "2022-01-30T15:37:05.000Z",
+      "ok_for_export": true,
+      "parents": [
+        {
+          "name": "Eukarya",
+          "rank": "domain"
+        },
+        {
+          "name": "Fungi",
+          "rank": "kingdom"
+        },
+        {
+          "name": "Basidiomycota",
+          "rank": "phylum"
+        },
+        {
+          "name": "Agaricomycetes",
+          "rank": "class"
+        },
+        {
+          "name": "Agaricales",
+          "rank": "order"
+        },
+        {
+          "name": "Agaricaceae",
+          "rank": "family"
+        }
+      ],
+      "synonyms": [
+        {
+          "id": 1150,
+          "name": "Agaricus arvensis",
+          "author": "Schaeff.",
+          "rank": "species",
+          "synonym_id": 3162
+        },
+        {
+          "id": 1344,
+          "name": "Agaricus fissuratus",
+          "author": "(F.H. Møller) F.H. Møller",
+          "rank": "species",
+          "synonym_id": 3162
+        },
+        {
+          "id": 25899,
+          "name": "Agaricus exquisitus",
+          "author": "Vittad.",
+          "rank": "species",
+          "deprecated": true,
+          "synonym_id": 3162
+        },
+        {
+          "id": 25900,
+          "name": "Agaricus leucotrichus",
+          "author": "(F.H. Møller) F.H. Møller",
+          "rank": "species",
+          "deprecated": true,
+          "synonym_id": 3162
+        },
+        {
+          "id": 25901,
+          "name": "Phaeomarasmius chiliotrichi",
+          "author": "Singer",
+          "rank": "species",
+          "deprecated": true,
+          "synonym_id": 3162
+        },
+        {
+          "id": 25902,
+          "name": "Phaeomarasmius exquisitus",
+          "author": "(Berk.) Raithelh.",
+          "rank": "species",
+          "deprecated": true,
+          "synonym_id": 3162
+        },
+        {
+          "id": 25909,
+          "name": "Psalliota fissurata",
+          "author": "F.H. Møller",
+          "rank": "species",
+          "deprecated": true,
+          "synonym_id": 3162
+        },
+        {
+          "id": 25910,
+          "name": "Psalliota leucotricha",
+          "author": "F.H. Møller",
+          "rank": "species",
+          "deprecated": true,
+          "synonym_id": 3162
+        },
+        {
+          "id": 60259,
+          "name": "Agaricus arvenis",
+          "rank": "species",
+          "deprecated": true,
+          "misspelled": true,
+          "synonym_id": 3162
+        }
+      ]
+    },
+    {
+      "id": 25909,
+      "type": "name",
+      "name": "Psalliota fissurata",
+      "author": "F.H. Møller",
+      "rank": "species",
+      "deprecated": true,
+      "misspelled": false,
+      "created_at": "2011-03-15T18:40:43.000Z",
+      "updated_at": "2026-04-28T18:32:30.000Z",
+      "number_of_views": 47,
+      "last_viewed": "2020-08-10T21:54:57.000Z",
+      "ok_for_export": true,
+      "parents": [
+        {
+          "name": "Eukarya",
+          "rank": "domain"
+        },
+        {
+          "name": "Fungi",
+          "rank": "kingdom"
+        },
+        {
+          "name": "Basidiomycota",
+          "rank": "phylum"
+        },
+        {
+          "name": "Agaricomycetes",
+          "rank": "class"
+        },
+        {
+          "name": "Agaricales",
+          "rank": "order"
+        },
+        {
+          "name": "Agaricaceae",
+          "rank": "family"
+        }
+      ],
+      "synonyms": [
+        {
+          "id": 1150,
+          "name": "Agaricus arvensis",
+          "author": "Schaeff.",
+          "rank": "species",
+          "synonym_id": 3162
+        },
+        {
+          "id": 1344,
+          "name": "Agaricus fissuratus",
+          "author": "(F.H. Møller) F.H. Møller",
+          "rank": "species",
+          "synonym_id": 3162
+        },
+        {
+          "id": 25899,
+          "name": "Agaricus exquisitus",
+          "author": "Vittad.",
+          "rank": "species",
+          "deprecated": true,
+          "synonym_id": 3162
+        },
+        {
+          "id": 25900,
+          "name": "Agaricus leucotrichus",
+          "author": "(F.H. Møller) F.H. Møller",
+          "rank": "species",
+          "deprecated": true,
+          "synonym_id": 3162
+        },
+        {
+          "id": 25901,
+          "name": "Phaeomarasmius chiliotrichi",
+          "author": "Singer",
+          "rank": "species",
+          "deprecated": true,
+          "synonym_id": 3162
+        },
+        {
+          "id": 25902,
+          "name": "Phaeomarasmius exquisitus",
+          "author": "(Berk.) Raithelh.",
+          "rank": "species",
+          "deprecated": true,
+          "synonym_id": 3162
+        },
+        {
+          "id": 25904,
+          "name": "Psalliota arvensis",
+          "author": "(Schaeff.) Gillet",
+          "rank": "species",
+          "deprecated": true,
+          "synonym_id": 3162
+        },
+        {
+          "id": 25910,
+          "name": "Psalliota leucotricha",
+          "author": "F.H. Møller",
+          "rank": "species",
+          "deprecated": true,
+          "synonym_id": 3162
+        },
+        {
+          "id": 60259,
+          "name": "Agaricus arvenis",
+          "rank": "species",
+          "deprecated": true,
+          "misspelled": true,
+          "synonym_id": 3162
+        }
+      ]
+    },
+    {
+      "id": 25910,
+      "type": "name",
+      "name": "Psalliota leucotricha",
+      "author": "F.H. Møller",
+      "rank": "species",
+      "deprecated": true,
+      "misspelled": false,
+      "created_at": "2011-03-15T18:40:43.000Z",
+      "updated_at": "2026-04-28T18:32:30.000Z",
+      "number_of_views": 50,
+      "last_viewed": "2019-11-14T18:18:42.000Z",
+      "ok_for_export": true,
+      "parents": [
+        {
+          "name": "Eukarya",
+          "rank": "domain"
+        },
+        {
+          "name": "Fungi",
+          "rank": "kingdom"
+        },
+        {
+          "name": "Basidiomycota",
+          "rank": "phylum"
+        },
+        {
+          "name": "Agaricomycetes",
+          "rank": "class"
+        },
+        {
+          "name": "Agaricales",
+          "rank": "order"
+        },
+        {
+          "name": "Agaricaceae",
+          "rank": "family"
+        }
+      ],
+      "synonyms": [
+        {
+          "id": 1150,
+          "name": "Agaricus arvensis",
+          "author": "Schaeff.",
+          "rank": "species",
+          "synonym_id": 3162
+        },
+        {
+          "id": 1344,
+          "name": "Agaricus fissuratus",
+          "author": "(F.H. Møller) F.H. Møller",
+          "rank": "species",
+          "synonym_id": 3162
+        },
+        {
+          "id": 25899,
+          "name": "Agaricus exquisitus",
+          "author": "Vittad.",
+          "rank": "species",
+          "deprecated": true,
+          "synonym_id": 3162
+        },
+        {
+          "id": 25900,
+          "name": "Agaricus leucotrichus",
+          "author": "(F.H. Møller) F.H. Møller",
+          "rank": "species",
+          "deprecated": true,
+          "synonym_id": 3162
+        },
+        {
+          "id": 25901,
+          "name": "Phaeomarasmius chiliotrichi",
+          "author": "Singer",
+          "rank": "species",
+          "deprecated": true,
+          "synonym_id": 3162
+        },
+        {
+          "id": 25902,
+          "name": "Phaeomarasmius exquisitus",
+          "author": "(Berk.) Raithelh.",
+          "rank": "species",
+          "deprecated": true,
+          "synonym_id": 3162
+        },
+        {
+          "id": 25904,
+          "name": "Psalliota arvensis",
+          "author": "(Schaeff.) Gillet",
+          "rank": "species",
+          "deprecated": true,
+          "synonym_id": 3162
+        },
+        {
+          "id": 25909,
+          "name": "Psalliota fissurata",
+          "author": "F.H. Møller",
+          "rank": "species",
+          "deprecated": true,
+          "synonym_id": 3162
+        },
+        {
+          "id": 60259,
+          "name": "Agaricus arvenis",
+          "rank": "species",
+          "deprecated": true,
+          "misspelled": true,
+          "synonym_id": 3162
+        }
+      ]
+    }
+  ],
+  "run_time": 0.285665771
+}

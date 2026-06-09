@@ -19,6 +19,7 @@ does not start with ``test_``.
 
 import socket
 
+import pandas as pd
 import pytest
 import requests
 
@@ -132,17 +133,20 @@ class BaseAPIIntegrationTests:
         self, api_instance, valid_species_name
     ):
         """
-        Full end-to-end get_synonyms call returns a list of correctly structured
-        rows (or an empty list when the species has no synonyms in this database).
+        Full end-to-end get_synonyms call returns a DataFrame of correctly structured
+        rows (or an empty DataFrame when the species has no synonyms in this database).
         """
         try:
             result = api_instance.get_synonyms(valid_species_name)
         except _NETWORK_ERRORS as e:
             pytest.skip(f"API unreachable: {e}")
-        assert isinstance(result, list)
-        for item in result:
-            missing = REQUIRED_ROW_KEYS - item.keys()
-            assert not missing, f"Live result row missing keys: {missing}. Row: {item}"
-            assert isinstance(item["name"], str) and item["name"].strip(), (
-                f"Empty or non-string name in live result: {item!r}"
+        assert isinstance(result, pd.DataFrame), (
+            f"Expected pd.DataFrame, got {type(result)}"
+        )
+        missing_cols = REQUIRED_ROW_KEYS - set(result.columns)
+        assert not missing_cols, f"DataFrame missing columns: {missing_cols}"
+        for row in result.to_dict("records"):
+            name = row["genus"] + " " + row["species"]
+            assert isinstance(name, str) and name.strip(), (
+                f"Empty or non-string name in live result: {row!r}"
             )

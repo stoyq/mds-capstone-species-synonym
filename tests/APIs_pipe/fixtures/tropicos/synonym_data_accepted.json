@@ -1,0 +1,158 @@
+[
+  {
+    "SynonymName": {
+      "NameId": 3600407,
+      "ScientificName": "Betula platyphylloides",
+      "ScientificNameWithAuthors": "Betula platyphylloides V.N. Vassil.",
+      "Family": "Betulaceae"
+    },
+    "AcceptedName": {
+      "NameId": 3600018,
+      "ScientificName": "Betula pendula",
+      "ScientificNameWithAuthors": "Betula pendula Roth",
+      "Family": "Betulaceae"
+    },
+    "Reference": {
+      "ReferenceId": 23908,
+      "PublicationId": 15422,
+      "AuthorString": "Czerepanov, S. K.",
+      "Collation": "509 pages",
+      "AbbreviatedTitle": "Sosud. Rast. SSSR",
+      "TitlePageYear": "1981"
+    }
+  },
+  {
+    "SynonymName": {
+      "NameId": 3600307,
+      "ScientificName": "Betula procurva subsp. lipskyi",
+      "ScientificNameWithAuthors": "Betula procurva subsp. lipskyi (V.N. Vassil.) Ovcz.",
+      "Family": "Betulaceae"
+    },
+    "AcceptedName": {
+      "NameId": 3600018,
+      "ScientificName": "Betula pendula",
+      "ScientificNameWithAuthors": "Betula pendula Roth",
+      "Family": "Betulaceae"
+    },
+    "Reference": {
+      "ReferenceId": 23908,
+      "PublicationId": 15422,
+      "AuthorString": "Czerepanov, S. K.",
+      "Collation": "509 pages",
+      "AbbreviatedTitle": "Sosud. Rast. SSSR",
+      "TitlePageYear": "1981"
+    }
+  },
+  {
+    "SynonymName": {
+      "NameId": 3600312,
+      "ScientificName": "Betula pseudopendula",
+      "ScientificNameWithAuthors": "Betula pseudopendula V.N. Vassil.",
+      "Family": "Betulaceae"
+    },
+    "AcceptedName": {
+      "NameId": 3600018,
+      "ScientificName": "Betula pendula",
+      "ScientificNameWithAuthors": "Betula pendula Roth",
+      "Family": "Betulaceae"
+    },
+    "Reference": {
+      "ReferenceId": 23908,
+      "PublicationId": 15422,
+      "AuthorString": "Czerepanov, S. K.",
+      "Collation": "509 pages",
+      "AbbreviatedTitle": "Sosud. Rast. SSSR",
+      "TitlePageYear": "1981"
+    }
+  },
+  {
+    "SynonymName": {
+      "NameId": 3600338,
+      "ScientificName": "Betula talassica",
+      "ScientificNameWithAuthors": "Betula talassica Poljakov",
+      "Family": "Betulaceae"
+    },
+    "AcceptedName": {
+      "NameId": 3600018,
+      "ScientificName": "Betula pendula",
+      "ScientificNameWithAuthors": "Betula pendula Roth",
+      "Family": "Betulaceae"
+    },
+    "Reference": {
+      "ReferenceId": 23908,
+      "PublicationId": 15422,
+      "AuthorString": "Czerepanov, S. K.",
+      "Collation": "509 pages",
+      "AbbreviatedTitle": "Sosud. Rast. SSSR",
+      "TitlePageYear": "1981"
+    }
+  },
+  {
+    "SynonymName": {
+      "NameId": 3600663,
+      "ScientificName": "Betula verrucosa",
+      "ScientificNameWithAuthors": "Betula verrucosa Ehrh.",
+      "Family": "Betulaceae"
+    },
+    "AcceptedName": {
+      "NameId": 3600018,
+      "ScientificName": "Betula pendula",
+      "ScientificNameWithAuthors": "Betula pendula Roth",
+      "Family": "Betulaceae"
+    },
+    "Reference": {
+      "ReferenceId": 23908,
+      "PublicationId": 15422,
+      "AuthorString": "Czerepanov, S. K.",
+      "Collation": "509 pages",
+      "AbbreviatedTitle": "Sosud. Rast. SSSR",
+      "TitlePageYear": "1981"
+    }
+  },
+  {
+    "SynonymName": {
+      "NameId": 3600663,
+      "ScientificName": "Betula verrucosa",
+      "ScientificNameWithAuthors": "Betula verrucosa Ehrh.",
+      "Family": "Betulaceae"
+    },
+    "AcceptedName": {
+      "NameId": 3600018,
+      "ScientificName": "Betula pendula",
+      "ScientificNameWithAuthors": "Betula pendula Roth",
+      "Family": "Betulaceae"
+    },
+    "Reference": {
+      "ReferenceId": 1018510,
+      "PublicationId": 11746,
+      "AuthorString": "Flora of China Editorial Committee",
+      "ArticleTitle": "Flora of China (Cycadaceae through Fagaceae)",
+      "Collation": "4: 1–453",
+      "AbbreviatedTitle": "Fl. China",
+      "TitlePageYear": "1999"
+    }
+  },
+  {
+    "SynonymName": {
+      "NameId": 3600663,
+      "ScientificName": "Betula verrucosa",
+      "ScientificNameWithAuthors": "Betula verrucosa Ehrh.",
+      "Family": "Betulaceae"
+    },
+    "AcceptedName": {
+      "NameId": 3600018,
+      "ScientificName": "Betula pendula",
+      "ScientificNameWithAuthors": "Betula pendula Roth",
+      "Family": "Betulaceae"
+    },
+    "Reference": {
+      "ReferenceId": 24627,
+      "PublicationId": 12395,
+      "AuthorString": "Flora of North America Editorial Committee, e.",
+      "ArticleTitle": "Magnoliidae and Hamamelidae",
+      "Collation": "3: i–xxiii, 1–590",
+      "AbbreviatedTitle": "Fl. N. Amer.",
+      "TitlePageYear": "1997"
+    }
+  }
+]

@@ -8,10 +8,9 @@ import xml.etree.ElementTree as ET
 
 FIXTURE_DIR = pathlib.Path(__file__).parent / "fixtures"
 
-# Every dict returned by _format_row must contain exactly these keys.
-REQUIRED_ROW_KEYS = frozenset(
-    {"name", "author", "publication_year", "publication_name", "api_link"}
-)
+# Required columns that every row from _format_row must have with non-UNAVAILABLE values.
+# Matches _REQUIRED_COLUMNS in scripts/utils/schema.py.
+REQUIRED_ROW_KEYS = frozenset({"api_name", "genus", "species", "api_internal_id"})
 
 
 def load_fixture(api_name: str, filename: str):

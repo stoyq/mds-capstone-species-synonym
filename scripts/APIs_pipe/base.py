@@ -14,7 +14,7 @@ from abc import ABC, abstractmethod
 import pandas as pd
 import requests
 
-from scripts.utils.normalize_query_string import normalize_query_string
+from scripts.utils.normalize_strings import normalize_scientific_name
 from scripts.utils.schema import empty_synonym_table, make_synonym_row
 
 
@@ -608,7 +608,7 @@ class SpeciesAPI(ABC):
             A DataFrame of synonym records in schema format, or an empty
             schema-format DataFrame if, at any stage, no results are found.
         """
-        name = normalize_query_string(name)
+        name = normalize_scientific_name(name)
 
         raw_data = self._fetch_query_data(name)
         if self._is_empty(raw_data):

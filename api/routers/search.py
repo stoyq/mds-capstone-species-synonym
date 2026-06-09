@@ -7,17 +7,17 @@ from __future__ import annotations
 import re
 import sys
 from pathlib import Path
-import pandas as pd
 
+import pandas as pd
 from fastapi import APIRouter, HTTPException, Query
 
 _PROJECT_ROOT = Path(__file__).parent.parent.parent
 if str(_PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(_PROJECT_ROOT))
 
-from scripts.utils.normalize_query_string import normalize_query_string
-from scripts.utils.router import ANIMALIA_APIS, PLANTAE_APIS, FUNGI_APIS, TaxonRouter
 from scripts.apis_pipe.gbif import GBIFAPI
+from scripts.utils.normalize_strings import normalize_scientific_name
+from scripts.utils.router import ANIMALIA_APIS, FUNGI_APIS, PLANTAE_APIS, TaxonRouter
 
 router = APIRouter()
 
@@ -40,7 +40,7 @@ def _query_to_filename(query: str) -> str:
         Lowercase, underscore-separated filename stem with non-alphanumeric
         characters removed, for example ``"amanita_muscaria"``.
     """
-    normalized = normalize_query_string(query)
+    normalized = normalize_scientific_name(query)
     filename = normalized.lower().replace(" ", "_")
     return re.sub(r"[^a-z0-9_]", "", filename)
 
@@ -69,12 +69,17 @@ def _mock_search(query: str):
     csv_path = _SAMPLE_DIR / f"sample_table_data_{_query_to_filename(query)}.csv"
     if not csv_path.exists():
         available = [
-            normalize_query_string(f.stem.removeprefix("sample_table_data_").replace("_", " "))
+            normalize_scientific_name(
+                f.stem.removeprefix("sample_table_data_").replace("_", " ")
+            )
             for f in sorted(_SAMPLE_DIR.glob("sample_table_data_*.csv"))
         ]
         raise HTTPException(
             status_code=404,
-            detail={"message": f"No sample data found for '{query}'.", "available": available},
+            detail={
+                "message": f"No sample data found for '{query}'.",
+                "available": available,
+            },
         )
     return pd.read_csv(csv_path)
 
@@ -131,17 +136,23 @@ def search(
     query = query.strip()
 
     try:
-        selected_sources = _taxon_router.route(query) if use_routing else list(_ALL_APIS)
+        selected_sources = (
+            _taxon_router.route(query) if use_routing else list(_ALL_APIS)
+        )
     except Exception:
         selected_sources = list(_ALL_APIS)
 
     if mock:
         df = _mock_search(query)
     else:
-        raise HTTPException(status_code=501, detail="Live search is not yet implemented.")
+        raise HTTPException(
+            status_code=501, detail="Live search is not yet implemented."
+        )
 
     return {
         "query": query,
         "sources": selected_sources,
-        "results": df.astype(object).where(pd.notna(df), other=None).to_dict(orient="records"),
-    } 
+        "results": df.astype(object)
+        .where(pd.notna(df), other=None)
+        .to_dict(orient="records"),
+    }

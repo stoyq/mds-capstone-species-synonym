@@ -4,12 +4,19 @@ GenBank (NCBI Entrez) API client.
 SpeciesAPI implementation for GenBank, a genetic sequence database maintained by NCBI that also exposes a Taxonomy section providing accepted names and synonyms for species.
 """
 
+import time
 import xml.etree.ElementTree as ET
 
-from scripts.utils.normalize_query_string import normalize_query_string
+import requests
+
+from scripts.utils.normalize_strings import normalize_scientific_name
 
 from .base import SpeciesAPI
 from .config import GENBANK_PORTAL
+
+# NCBI allows 3 requests/sec without an API key, 10/sec with one.
+# On 429 we back off and retry rather than failing immediately.
+_NCBI_RETRY_DELAYS = (1, 3, 10)  # seconds to wait before each retry attempt
 
 
 class GenBankAPI(SpeciesAPI):
@@ -18,6 +25,31 @@ class GenBankAPI(SpeciesAPI):
     """
 
     BASE_URL = GENBANK_PORTAL.base_url
+
+    def _fetch(
+        self, url: str, params: dict = {}, timeout: int = 10
+    ) -> requests.Response | None:
+        """Wrap the base _fetch with retry-on-429 for NCBI rate limits."""
+        for delay in (None, *_NCBI_RETRY_DELAYS):
+            if delay is not None:
+                time.sleep(delay)
+            try:
+                response = requests.get(
+                    url, params=params, headers=self.HEADERS, timeout=timeout
+                )
+                if response.status_code == 429:
+                    print(
+                        f"GenBankAPI rate-limited (429) [{url}] — "
+                        f"{'retrying in ' + str(delay) + 's' if delay else 'retrying'}…"
+                    )
+                    continue
+                response.raise_for_status()
+                return response
+            except requests.RequestException as e:
+                print(f"GenBankAPI fetch error [{url}]: {e}")
+                return None
+        print(f"GenBankAPI gave up after retries [{url}]")
+        return None
 
     def _fetch_query_data(self, name: str) -> dict:
         """
@@ -136,7 +168,7 @@ class GenBankAPI(SpeciesAPI):
             if other_names is None:
                 continue
             for syn_el in other_names.findall("Synonym"):
-                syn_name = normalize_query_string((syn_el.text or "").strip())
+                syn_name = normalize_scientific_name((syn_el.text or "").strip())
                 if not syn_name or syn_name in seen:
                     continue
                 seen.add(syn_name)
@@ -174,7 +206,7 @@ class GenBankAPI(SpeciesAPI):
             ``ScientificName`` is found.
         """
         for taxon in synonym_search_term_data.findall(".//Taxon"):
-            sci_name = normalize_query_string(
+            sci_name = normalize_scientific_name(
                 (taxon.findtext("ScientificName") or "").strip()
             )
             if not sci_name:

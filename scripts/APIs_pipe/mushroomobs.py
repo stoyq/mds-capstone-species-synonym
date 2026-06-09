@@ -5,7 +5,7 @@ Mushroom Observer (https://mushroomobserver.org) is a community-driven database
 of fungal observations.
 """
 
-from scripts.utils.normalize_query_string import normalize_query_string
+from scripts.utils.normalize_strings import normalize_scientific_name
 
 from .base import SpeciesAPI
 from .config import MUSHROOM_OBSERVER_PORTAL
@@ -112,7 +112,7 @@ class MushroomObserverAPI(SpeciesAPI):
         """
         # TODO: bug here, this is duplicating the entry when the search term is a synonym itself. when the search term is an accepted name this is working as expected. Likely an issue with the formatting of how mushroom observer returns that the code is not matching. Seems like the returned data is not symmetrical whether you search an "accepted" name or a "synonym", even though mushroom observer itself does not classify anything to accepted or synonym
         for result in synonym_search_term_data:
-            name = normalize_query_string(result["name"])
+            name = normalize_scientific_name(result["name"])
             if not name:
                 continue
             if (
@@ -155,7 +155,7 @@ class MushroomObserverAPI(SpeciesAPI):
         seen = set()
         for synonym in synonym_data:
             full_name = synonym.get("name", "")
-            full_name = normalize_query_string(full_name)
+            full_name = normalize_scientific_name(full_name)
             if not full_name or full_name in seen:
                 continue
             # removing rank incomplete names (rank marker above species level, e.g. "Amanita sp.", which indicates a collection-level annotation), misspelled, and infraspecific (rank markers below species level, e.g. "var.", "subsp.", etc) names

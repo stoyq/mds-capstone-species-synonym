@@ -1,0 +1,281 @@
+{
+  "acceptedNameList": {
+    "acceptedNames": [
+      null
+    ],
+    "class": "gov.usgs.itis.itis_service.data.SvcAcceptedNameList",
+    "tsn": "19408"
+  },
+  "class": "gov.usgs.itis.itis_service.data.SvcFullRecord",
+  "commentList": {
+    "class": "gov.usgs.itis.itis_service.data.SvcTaxonCommentList",
+    "comments": [
+      null
+    ],
+    "tsn": "19408"
+  },
+  "commonNameList": {
+    "class": "gov.usgs.itis.itis_service.data.SvcCommonNameList",
+    "commonNames": [
+      {
+        "class": "gov.usgs.itis.itis_service.data.SvcCommonName",
+        "commonName": "northern red oak",
+        "language": "English",
+        "tsn": "19408"
+      }
+    ],
+    "tsn": "19408"
+  },
+  "completenessRating": {
+    "class": "gov.usgs.itis.itis_service.data.SvcGlobalSpeciesCompleteness",
+    "completeness": "",
+    "rankId": 220,
+    "tsn": "19408"
+  },
+  "coreMetadata": {
+    "class": "gov.usgs.itis.itis_service.data.SvcCoreMetadata",
+    "credRating": "TWG standards met",
+    "rankId": 220,
+    "taxonCoverage": "",
+    "taxonCurrency": "",
+    "taxonUsageRating": "accepted",
+    "tsn": "19408",
+    "unacceptReason": ""
+  },
+  "credibilityRating": {
+    "class": "gov.usgs.itis.itis_service.data.SvcCredibilityData",
+    "credRating": "TWG standards met",
+    "tsn": "19408"
+  },
+  "currencyRating": {
+    "class": "gov.usgs.itis.itis_service.data.SvcCurrencyData",
+    "rankId": 220,
+    "taxonCurrency": "",
+    "tsn": "19408"
+  },
+  "dateData": {
+    "class": "gov.usgs.itis.itis_service.data.SvcTaxonDateData",
+    "initialTimeStamp": "1996-06-13 14:51:08.0",
+    "tsn": "19408",
+    "updateDate": "2024-10-18"
+  },
+  "expertList": {
+    "class": "gov.usgs.itis.itis_service.data.SvcTaxonExpertList",
+    "experts": [
+      null
+    ],
+    "tsn": "19408"
+  },
+  "geographicDivisionList": {
+    "class": "gov.usgs.itis.itis_service.data.SvcTaxonGeoDivisionList",
+    "geoDivisions": [
+      {
+        "class": "gov.usgs.itis.itis_service.data.SvcTaxonGeoDivision",
+        "geographicValue": "North America",
+        "updateDate": "1996-11-05"
+      }
+    ],
+    "tsn": "19408"
+  },
+  "hierarchyUp": {
+    "author": null,
+    "class": "gov.usgs.itis.itis_service.data.SvcHierarchyRecord",
+    "parentName": "Quercus",
+    "parentTsn": "19276",
+    "rankName": "Species",
+    "taxonName": "Quercus rubra",
+    "tsn": "19408"
+  },
+  "jurisdictionalOriginList": {
+    "class": "gov.usgs.itis.itis_service.data.SvcTaxonJurisdictionalOriginList",
+    "jurisdictionalOrigins": [
+      {
+        "class": "gov.usgs.itis.itis_service.data.SvcTaxonJurisdictionalOrigin",
+        "jurisdictionValue": "Canada",
+        "origin": "Native",
+        "updateDate": "2012-01-27"
+      },
+      {
+        "class": "gov.usgs.itis.itis_service.data.SvcTaxonJurisdictionalOrigin",
+        "jurisdictionValue": "Continental US",
+        "origin": "Native",
+        "updateDate": "2000-03-15"
+      }
+    ],
+    "tsn": "19408"
+  },
+  "kingdom": {
+    "class": "gov.usgs.itis.itis_service.data.SvcKingdomInfo",
+    "kingdomId": "3",
+    "kingdomName": "Plantae   ",
+    "tsn": "19408"
+  },
+  "otherSourceList": {
+    "class": "gov.usgs.itis.itis_service.data.SvcTaxonOtherSourceList",
+    "otherSources": [
+      {
+        "acquisitionDate": "1996-07-29",
+        "class": "gov.usgs.itis.itis_service.data.SvcTaxonOtherSource",
+        "referenceFor": [
+          {
+            "class": "gov.usgs.itis.itis_service.data.SvcReferenceForElement",
+            "name": "Quercus rubra",
+            "refLanguage": null,
+            "referredTsn": "19408"
+          }
+        ],
+        "source": "NODC Taxonomic Code",
+        "sourceComment": "",
+        "sourceType": "database",
+        "updateDate": "2010-01-14",
+        "version": "8.0"
+      },
+      {
+        "acquisitionDate": "2011-11-21",
+        "class": "gov.usgs.itis.itis_service.data.SvcTaxonOtherSource",
+        "referenceFor": [
+          {
+            "class": "gov.usgs.itis.itis_service.data.SvcReferenceForElement",
+            "name": "Quercus rubra",
+            "refLanguage": null,
+            "referredTsn": "19408"
+          }
+        ],
+        "source": "Fagales of North America Update",
+        "sourceComment": "Updated for ITIS by the Flora of North America Expertise Network, in connection with an update for USDA PLANTS (2007-2010)",
+        "sourceType": "database",
+        "updateDate": "2012-01-27",
+        "version": "2011"
+      },
+      {
+        "acquisitionDate": "2000-01-21",
+        "class": "gov.usgs.itis.itis_service.data.SvcTaxonOtherSource",
+        "referenceFor": [
+          {
+            "class": "gov.usgs.itis.itis_service.data.SvcReferenceForElement",
+            "name": "Quercus rubra",
+            "refLanguage": null,
+            "referredTsn": "19408"
+          }
+        ],
+        "source": "The PLANTS Database",
+        "sourceComment": "National Plant Data Center, NRCS, USDA. Baton Rouge, LA 70874-4490 USA. http://plants.usda.gov",
+        "sourceType": "database",
+        "updateDate": "2004-02-23",
+        "version": "5.1.1"
+      },
+      {
+        "acquisitionDate": "1996-07-26",
+        "class": "gov.usgs.itis.itis_service.data.SvcTaxonOtherSource",
+        "referenceFor": [
+          {
+            "class": "gov.usgs.itis.itis_service.data.SvcReferenceForElement",
+            "name": "Quercus rubra",
+            "refLanguage": null,
+            "referredTsn": "19408"
+          }
+        ],
+        "source": "The PLANTS Database",
+        "sourceComment": "National Plant Data Center, NRCS, USDA. Baton Rouge, LA 70874-4490 USA. http://plants.usda.gov",
+        "sourceType": "database",
+        "updateDate": "2004-02-23",
+        "version": "4.0.4"
+      }
+    ],
+    "tsn": "19408"
+  },
+  "parentTSN": {
+    "class": "gov.usgs.itis.itis_service.data.SvcParentTsn",
+    "parentTsn": "19276",
+    "tsn": "19408"
+  },
+  "publicationList": {
+    "class": "gov.usgs.itis.itis_service.data.SvcTaxonPublicationList",
+    "publications": [
+      null
+    ],
+    "tsn": "19408"
+  },
+  "scientificName": {
+    "author": "L.",
+    "class": "gov.usgs.itis.itis_service.data.SvcScientificName",
+    "combinedName": "Quercus rubra",
+    "kingdom": null,
+    "tsn": "19408",
+    "unitInd1": null,
+    "unitInd2": null,
+    "unitInd3": null,
+    "unitInd4": null,
+    "unitName1": "Quercus                            ",
+    "unitName2": "rubra",
+    "unitName3": null,
+    "unitName4": null
+  },
+  "synonymList": {
+    "class": "gov.usgs.itis.itis_service.data.SvcSynonymNameList",
+    "synonyms": [
+      {
+        "author": null,
+        "class": "gov.usgs.itis.itis_service.data.SvcTaxonName",
+        "sciName": "Quercus borealis",
+        "tsn": "19303"
+      },
+      {
+        "author": null,
+        "class": "gov.usgs.itis.itis_service.data.SvcTaxonName",
+        "sciName": "Quercus rubra var. rubra",
+        "tsn": "195130"
+      },
+      {
+        "author": null,
+        "class": "gov.usgs.itis.itis_service.data.SvcTaxonName",
+        "sciName": "Quercus borealis var. maxima",
+        "tsn": "195131"
+      },
+      {
+        "author": null,
+        "class": "gov.usgs.itis.itis_service.data.SvcTaxonName",
+        "sciName": "Quercus maxima",
+        "tsn": "195132"
+      },
+      {
+        "author": null,
+        "class": "gov.usgs.itis.itis_service.data.SvcTaxonName",
+        "sciName": "Quercus rubra var. ambigua",
+        "tsn": "195133"
+      },
+      {
+        "author": null,
+        "class": "gov.usgs.itis.itis_service.data.SvcTaxonName",
+        "sciName": "Quercus rubra var. borealis",
+        "tsn": "195134"
+      }
+    ],
+    "tsn": "19408"
+  },
+  "taxRank": {
+    "class": "gov.usgs.itis.itis_service.data.SvcTaxonRankInfo",
+    "kingdomId": "3",
+    "kingdomName": "Plantae   ",
+    "rankId": "220",
+    "rankName": "Species        ",
+    "tsn": "19408"
+  },
+  "taxonAuthor": {
+    "authorship": "L.",
+    "class": "gov.usgs.itis.itis_service.data.SvcTaxonAuthorship",
+    "tsn": "19408",
+    "updateDate": "2004-02-23"
+  },
+  "tsn": "19408",
+  "unacceptReason": {
+    "class": "gov.usgs.itis.itis_service.data.SvcUnacceptData",
+    "tsn": "19408",
+    "unacceptReason": null
+  },
+  "usage": {
+    "class": "gov.usgs.itis.itis_service.data.SvcTaxonUsageData",
+    "taxonUsageRating": "accepted",
+    "tsn": "19408"
+  }
+}

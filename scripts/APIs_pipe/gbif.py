@@ -6,7 +6,7 @@ SpeciesAPI implementation for GBIF. GBIF is an international open-data infrastru
 
 import re
 
-from scripts.utils.normalize_query_string import normalize_query_string
+from scripts.utils.normalize_strings import normalize_scientific_name
 
 from .base import SpeciesAPI
 from .config import GBIF_PORTAL
@@ -205,7 +205,7 @@ class GBIFAPI(SpeciesAPI):
             One-item list with the search term record, or ``[]`` if
             ``canonicalName`` is absent.
         """
-        name = normalize_query_string(synonym_search_term_data["canonicalName"])
+        name = normalize_scientific_name(synonym_search_term_data["canonicalName"])
         if not name:
             return []
 
@@ -244,7 +244,7 @@ class GBIFAPI(SpeciesAPI):
         candidates = []
         seen = set()
         for item in synonym_data:
-            canonical_name = normalize_query_string(item.get("canonicalName") or "")
+            canonical_name = normalize_scientific_name(item.get("canonicalName") or "")
             if item.get("rank") == "SPECIES" and canonical_name:
                 if canonical_name not in seen:
                     seen.add(canonical_name)

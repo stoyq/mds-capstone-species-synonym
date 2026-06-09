@@ -9,7 +9,7 @@ Usage:
     python tests/apis_pipe/generate_fixtures.py
     python tests/apis_pipe/generate_fixtures.py --api gbif
     python tests/apis_pipe/generate_fixtures.py --api gbif --scenario accepted
-    python tests/apis_pipe/generate_fixtures.py --api symbiota/mycoportal
+    python tests/apis_pipe/generate_fixtures.py --api symbiota/MyCoPortal
     python tests/apis_pipe/generate_fixtures.py --api symbiota  # all portals
 
 Scenarios generated per API:
@@ -34,9 +34,9 @@ Supported extensions (determined by the method's return type):
     .html  — raw HTML string (str)
     .csv   — raw CSV string (str)
 
-Symbiota portals are stored under fixtures/symbiota/<portal_id>/ so that each
+Symbiota portals are stored under fixtures/symbiota/<display_name>/ so that each
 portal's fixtures are kept separate. Use "--api symbiota" to generate all
-portals, or "--api symbiota/mycoportal" for a single portal.
+portals, or "--api symbiota/MyCoPortal" for a single portal.
 """
 
 import argparse
@@ -51,8 +51,8 @@ from dotenv import load_dotenv
 
 load_dotenv(PROJECT_ROOT / ".env")
 
+from scripts.apis_pipe.config import SYMBIOTA_PORTALS as _SYMBIOTA_PORTALS_CONFIG
 from scripts.utils.normalize_strings import normalize_scientific_name
-
 from tests.apis_pipe.conftest import save_fixture
 
 # ---------------------------------------------------------------------------
@@ -66,38 +66,42 @@ SCENARIOS: dict[str, dict[str, str]] = {
     "gbif": {
         "accepted": "Amanita muscaria",
         "synonym_a": "Agaricus muscarius",
-        "synonym_b": "",  # fill in a second synonym to enable symmetry fixtures
-        "nonexistent": "Not species",
+        "synonym_b": "Agaricus aureolus",
     },
     "col": {
-        "accepted": "Amanita muscaria",
-        "synonym_a": "Agaricus muscarius",
-        "synonym_b": "",
-        "nonexistent": "Not species",
+        "accepted": "Quercus robur",
+        "synonym_a": "Quercus atrosanguinea",
+        "synonym_b": "Quercus feminea",
     },
     "genbank": {
         "accepted": "Amanita muscaria",
         "synonym_a": "Agaricus muscarius",
         "synonym_b": "",
-        "nonexistent": "Not species",
     },
     "index_fungorum": {
         "accepted": "Amanita muscaria",
         "synonym_a": "Agaricus muscarius",
-        "synonym_b": "",
-        "nonexistent": "Not species",
+        "synonym_b": "Amanita formosa",
     },
     "mushroomobs": {
-        "accepted": "Amanita muscaria",
-        "synonym_a": "Agaricus muscarius",
-        "synonym_b": "",
-        "nonexistent": "Not species",
+        "accepted": "Agaricus arvensis",
+        "synonym_a": "Phaeomarasmius chiliotrichi",
+        "synonym_b": "Agaricus exquisitus",
     },
     "tropicos": {
-        "accepted": "Quercus robur",
-        "synonym_a": "Quercus pedunculata",
-        "synonym_b": "",
-        "nonexistent": "Not species",
+        "accepted": "Betula pendula",
+        "synonym_a": "Betula verrucosa",
+        "synonym_b": "Betula talassica",
+    },
+    "itis": {
+        "accepted": "Quercus rubra",
+        "synonym_a": "Quercus borealis",
+        "synonym_b": "Quercus maxima",
+    },
+    "fishbase": {
+        "accepted": "Gadus morhua",
+        "synonym_a": "Gadus callarias",
+        "synonym_b": "Morhua vulgaris",
     },
 }
 
@@ -133,157 +137,99 @@ EXTENSIONS: dict[str, dict[str, str]] = {
         "synonym_data": "json",
         "search_term_data": "json",
     },
+    "itis": {
+        "query": "json",
+        "synonym_data": "json",
+        "search_term_data": "json",
+    },
+    "fishbase": {
+        "query": "json",
+        "synonym_data": "json",
+        "search_term_data": "json",
+    },
 }
 
 # ---------------------------------------------------------------------------
 # Symbiota portals
 #
 # Each portal is an independent SymbiotaAPI instance with its own fixture
-# directory at fixtures/symbiota/<portal_id>/.
+# directory at fixtures/symbiota/<display_name>/.
 #
-# "extensions" mirrors the non-Symbiota format above.
-# _fetch_synonym_data fetches HTML internally but returns a parsed list[dict],
-# so synonym_data is saved as JSON.  If a future portal returns raw HTML from
-# _fetch_synonym_data, change that entry to "html".
-#
-# Fill in accepted/synonym_a species appropriate for each portal's taxon group.
-# Leave synonym_b as "" until you have confirmed synonyms in that portal.
+# Keyed by display_name from config.py — new portals added to config appear
+# here automatically with blank species. Fill in species once confirmed.
+# "extensions" always uses JSON; change an entry if a portal returns another type.
 # ---------------------------------------------------------------------------
 
+# Base entries come from config; species overridden below.
 SYMBIOTA_PORTALS: dict[str, dict] = {
-    "mycoportal": {
-        "base_url": "https://mycoportal.org/portal",
-        "accepted": "Amanita muscaria",
-        "synonym_a": "Agaricus muscarius",
-        "synonym_b": "",
-        "nonexistent": "Not species",
-        "extensions": {
-            "query": "json",
-            "synonym_data": "json",
-            "search_term_data": "json",
-        },
-    },
-    "lichen": {
-        "base_url": "https://lichenportal.org/portal",
-        "accepted": "",  # fill in: a lichen species accepted in this portal
-        "synonym_a": "",
-        "synonym_b": "",
-        "nonexistent": "Not species",
-        "extensions": {
-            "query": "json",
-            "synonym_data": "json",
-            "search_term_data": "json",
-        },
-    },
-    "bryophyte": {
-        "base_url": "https://bryophyteportal.org/portal",
-        "accepted": "",  # fill in: a bryophyte species accepted in this portal
-        "synonym_a": "",
-        "synonym_b": "",
-        "nonexistent": "Not species",
-        "extensions": {
-            "query": "json",
-            "synonym_data": "json",
-            "search_term_data": "json",
-        },
-    },
-    "cch2": {
-        "base_url": "https://cch2.org/portal",
-        "accepted": "",  # fill in: a California plant species
-        "synonym_a": "",
-        "synonym_b": "",
-        "nonexistent": "Not species",
-        "extensions": {
-            "query": "json",
-            "synonym_data": "json",
-            "search_term_data": "json",
-        },
-    },
-    "sernec": {
-        "base_url": "https://sernecportal.org/portal",
+    p.display_name: {
         "accepted": "",
         "synonym_a": "",
         "synonym_b": "",
-        "nonexistent": "Not species",
         "extensions": {
             "query": "json",
             "synonym_data": "json",
             "search_term_data": "json",
         },
-    },
-    "nansh": {
-        "base_url": "https://nansh.org/portal",
-        "accepted": "",
-        "synonym_a": "",
-        "synonym_b": "",
-        "nonexistent": "Not species",
-        "extensions": {
-            "query": "json",
-            "synonym_data": "json",
-            "search_term_data": "json",
-        },
-    },
-    "macroalgae": {
-        "base_url": "https://macroalgae.org/portal",
-        "accepted": "",  # fill in: a macroalgae species
-        "synonym_a": "",
-        "synonym_b": "",
-        "nonexistent": "Not species",
-        "extensions": {
-            "query": "json",
-            "synonym_data": "json",
-            "search_term_data": "json",
-        },
-    },
-    "pterido": {
-        "base_url": "https://pteridoportal.org/portal",
-        "accepted": "",  # fill in: a fern species
-        "synonym_a": "",
-        "synonym_b": "",
-        "nonexistent": "Not species",
-        "extensions": {
-            "query": "json",
-            "synonym_data": "json",
-            "search_term_data": "json",
-        },
-    },
-    "neherbaria": {
-        "base_url": "https://neherbaria.org/portal",
-        "accepted": "",
-        "synonym_a": "",
-        "synonym_b": "",
-        "nonexistent": "Not species",
-        "extensions": {
-            "query": "json",
-            "synonym_data": "json",
-            "search_term_data": "json",
-        },
-    },
-    "midatlantic": {
-        "base_url": "https://midatlanticherbaria.org/portal",
-        "accepted": "",
-        "synonym_a": "",
-        "synonym_b": "",
-        "nonexistent": "Not species",
-        "extensions": {
-            "query": "json",
-            "synonym_data": "json",
-            "search_term_data": "json",
-        },
-    },
-    "swbiodiversity": {
-        "base_url": "https://swbiodiversity.org/seinet",
-        "accepted": "",
-        "synonym_a": "",
-        "synonym_b": "",
-        "nonexistent": "Not species",
-        "extensions": {
-            "query": "json",
-            "synonym_data": "json",
-            "search_term_data": "json",
-        },
-    },
+    }
+    for p in _SYMBIOTA_PORTALS_CONFIG
 }
+
+SYMBIOTA_PORTALS["MyCoPortal"].update(
+    accepted="Agaricus arvensis",
+    synonym_a="Agaricus fissuratus",
+    synonym_b="Psalliota arvensis",
+)
+SYMBIOTA_PORTALS["Lichen Portal"].update(
+    accepted="Xanthoria parietina",
+    synonym_a="Geissodea parietina",
+    synonym_b="Xanthoria extanea",
+)
+SYMBIOTA_PORTALS["Bryophyte Portal"].update(
+    accepted="Pohlia nutans",
+    synonym_a="Bryum afronutans",
+    synonym_b="Pohlia polygama",
+)
+SYMBIOTA_PORTALS["CCH2"].update(
+    accepted="Heteromeles arbutifolia",
+    synonym_a="Heteromeles fremontiana",
+    synonym_b="Photinia arbutifolia",
+)
+SYMBIOTA_PORTALS["SERNEC"].update(
+    accepted="Magnolia grandiflora",
+    synonym_a="Magnolia foetida",
+    synonym_b="Magnolia tomentosa",
+)
+SYMBIOTA_PORTALS["Algae Herbarium Portal"].update(
+    accepted="Ulva intestinalis",
+    synonym_a="Ilea intestinalis",
+    synonym_b="Tetraspora intestinalis",
+)
+SYMBIOTA_PORTALS["Pterido Portal"].update(
+    accepted="Dryopteris filix-mas",
+    synonym_a="Filix filix-mas",
+    synonym_b="Polystichum polysorum",
+)
+SYMBIOTA_PORTALS["CNH"].update(
+    accepted="Impatiens capensis",
+    synonym_a="Impatiens biflora",
+    synonym_b="Impatiens fulva",
+)
+SYMBIOTA_PORTALS["Mid-Atlantic Herbaria Consortium"].update(
+    accepted="Quercus rubra",
+    synonym_a="Quercus borealis",
+    synonym_b="Quercus maxima",
+)
+SYMBIOTA_PORTALS["swbiodiversity"].update(
+    accepted="Quercus rubra",
+    synonym_a="Quercus borealis",
+    synonym_b="Quercus maxima",
+)
+SYMBIOTA_PORTALS["NANSH"].update(
+    accepted="Magnolia foetida",
+    synonym_a="Magnolia grandiflora",
+    synonym_b="Magnolia tomentosa",
+)
 
 
 # ---------------------------------------------------------------------------
@@ -295,7 +241,7 @@ def _build_api(api_name: str):
     """
     Construct a SpeciesAPI instance.
 
-    For Symbiota, pass "symbiota/<portal_id>" (e.g. "symbiota/mycoportal").
+    For Symbiota, pass "symbiota/<display_name>" (e.g. "symbiota/MyCoPortal").
     """
     if api_name == "gbif":
         from scripts.apis_pipe.gbif import GBIFAPI
@@ -321,14 +267,21 @@ def _build_api(api_name: str):
         from scripts.apis_pipe.tropicos import TropicosAPI
 
         return TropicosAPI()
+    if api_name == "itis":
+        from scripts.apis_pipe.itis import ITISAPI
+
+        return ITISAPI()
+    if api_name == "fishbase":
+        from scripts.apis_pipe.fishbase import FishBaseAPI
+
+        return FishBaseAPI()
     if api_name.startswith("symbiota/"):
-        portal_id = api_name.split("/", 1)[1]
-        if portal_id not in SYMBIOTA_PORTALS:
-            raise ValueError(f"Unknown Symbiota portal: {portal_id!r}")
-        cfg = SYMBIOTA_PORTALS[portal_id]
+        portal_name = api_name.split("/", 1)[1]
+        if portal_name not in SYMBIOTA_PORTALS:
+            raise ValueError(f"Unknown Symbiota portal: {portal_name!r}")
         from scripts.apis_pipe.symbiota import SymbiotaAPI
 
-        return SymbiotaAPI(base_url=cfg["base_url"], portal_name=portal_id)
+        return SymbiotaAPI(portal_name=portal_name)
     raise ValueError(f"Unknown api_name: {api_name!r}")
 
 
@@ -339,8 +292,8 @@ def generate_for_scenario(
     Call the three fetch methods for one (api, scenario, species) triple and
     write the results to fixture files under fixtures/<api_name>/.
 
-    For Symbiota portals, api_name is "symbiota/<portal_id>" so fixtures land
-    in fixtures/symbiota/<portal_id>/.
+    For Symbiota portals, api_name is "symbiota/<display_name>" so fixtures land
+    in fixtures/symbiota/<display_name>/.
     """
     if not species_name:
         print(f"  [{api_name}/{scenario_label}] species name is blank — skipping.")
@@ -413,7 +366,6 @@ def _scenario_items(scenario_map: dict, scenario_filter: str | None):
         "accepted": (scenario_map["accepted"],),
         "synonym_a": (scenario_map["synonym_a"],),
         "synonym_b": (scenario_map["synonym_b"],),
-        "nonexistent": (scenario_map["nonexistent"],),
     }
     if scenario_filter:
         if scenario_filter not in label_map:
@@ -447,17 +399,17 @@ def generate_all(
         return  # non-symbiota filter; don't touch symbiota
 
     if api_filter and api_filter.startswith("symbiota/"):
-        portal_id = api_filter.split("/", 1)[1]
+        portal_name = api_filter.split("/", 1)[1]
         portals_to_run = (
-            {portal_id: SYMBIOTA_PORTALS[portal_id]}
-            if portal_id in SYMBIOTA_PORTALS
+            {portal_name: SYMBIOTA_PORTALS[portal_name]}
+            if portal_name in SYMBIOTA_PORTALS
             else {}
         )
     else:
         portals_to_run = SYMBIOTA_PORTALS
 
-    for portal_id, cfg in portals_to_run.items():
-        fixture_api_name = f"symbiota/{portal_id}"
+    for portal_name, cfg in portals_to_run.items():
+        fixture_api_name = f"symbiota/{portal_name}"
         print(f"\n=== {fixture_api_name} ===")
         try:
             items = _scenario_items(cfg, scenario_filter)
@@ -476,8 +428,8 @@ if __name__ == "__main__":
         "--api",
         help=(
             "Generate fixtures for one API only. "
-            "Use 'symbiota' for all portals or 'symbiota/<portal_id>' for one "
-            "(e.g. symbiota/mycoportal)."
+            "Use 'symbiota' for all portals or 'symbiota/<display_name>' for one "
+            "(e.g. symbiota/MyCoPortal)."
         ),
     )
     parser.add_argument(

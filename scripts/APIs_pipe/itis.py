@@ -7,7 +7,7 @@ federal agencies. ITIS provides authoritative taxonomic information for plants,
 animals, fungi, and microbes, including synonym data.
 """
 
-from scripts.utils.normalize_query_string import normalize_query_string
+from scripts.utils.normalize_strings import normalize_scientific_name
 
 from .base import SpeciesAPI
 from .config import ITIS_PORTAL
@@ -51,7 +51,8 @@ class ITISAPI(SpeciesAPI):
             (
                 t
                 for t in terms
-                if t and normalize_query_string(t.get("scientificName") or "") == name
+                if t
+                and normalize_scientific_name(t.get("scientificName") or "") == name
             ),
             None,
         )

@@ -16,7 +16,7 @@ Main entry point: get_worms_synonyms(query)
 
 import requests
 
-from scripts.utils.normalize_query_string import normalize_query_string
+from scripts.utils.normalize_strings import normalize_scientific_name
 
 BASE_URL = "https://www.marinespecies.org/rest"
 
@@ -88,7 +88,7 @@ def get_worms_synonyms(species_name: str) -> dict:
     if not species_name or not species_name.strip():
         return {}
 
-    species_name = normalize_query_string(species_name)
+    species_name = normalize_scientific_name(species_name)
 
     valid_aphia_id, valid_name = _lookup_name(species_name)
     if valid_aphia_id is None:

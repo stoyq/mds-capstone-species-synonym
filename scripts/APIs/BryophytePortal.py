@@ -16,7 +16,7 @@ import re
 
 import requests
 
-from scripts.utils.normalize_query_string import normalize_query_string
+from scripts.utils.normalize_strings import normalize_scientific_name
 
 BASE_URL = "https://bryophyteportal.org/portal"
 
@@ -80,9 +80,7 @@ def _scrape_synonyms(accepted_tid: int) -> list[str]:
     )
     resp.raise_for_status()
 
-    syn_match = re.search(
-        r'id="synonymDiv"[^>]*>(.*?)</div>', resp.text, re.DOTALL
-    )
+    syn_match = re.search(r'id="synonymDiv"[^>]*>(.*?)</div>', resp.text, re.DOTALL)
     if not syn_match:
         return []
 
@@ -109,7 +107,7 @@ def get_bryophyteportal_synonyms(species_name: str) -> dict:
         return {}
 
     # Normalize to ensure consistent queries; portal requires a capitalized genus
-    species_name = normalize_query_string(species_name)
+    species_name = normalize_scientific_name(species_name)
 
     tid = _get_tid(species_name)
     if tid is None:

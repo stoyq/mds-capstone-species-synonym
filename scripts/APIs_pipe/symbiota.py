@@ -14,7 +14,7 @@ import re
 # import xml.etree.ElementTree as ET  # only needed if taxonomy extraction is re-enabled
 from urllib.parse import urlparse
 
-from scripts.utils.normalize_query_string import normalize_query_string
+from scripts.utils.normalize_strings import normalize_scientific_name
 
 from .base import SpeciesAPI
 from .config import SYMBIOTA_PORTAL_BY_NAME
@@ -405,7 +405,7 @@ class SymbiotaAPI(SpeciesAPI):
             One-item list with the search term record, or ``[]`` if the name
             cannot be determined or is infraspecific.
         """
-        name = normalize_query_string(
+        name = normalize_scientific_name(
             synonym_search_term_data.get("sciname", "")
             or synonym_search_term_data.get("scientificName", "")
         )
@@ -445,7 +445,7 @@ class SymbiotaAPI(SpeciesAPI):
         seen = set()
         results = []
         for item in synonym_data:
-            name = normalize_query_string(item["name"])
+            name = normalize_scientific_name(item["name"])
             if not name or self._is_infraspecific(name):
                 continue
             if name not in seen:

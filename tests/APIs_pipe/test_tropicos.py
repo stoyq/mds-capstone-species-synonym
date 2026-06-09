@@ -127,7 +127,8 @@ class TestTropicosUnitTests(BaseAPIUnitTests):
         ]
         result = api_instance._compile_synonyms(data)
         assert len(result) == 1
-        assert result[0]["name"] == "Quercus pedunculata"
+        assert result[0]["genus"] == "Quercus"
+        assert result[0]["species"] == "pedunculata"
 
     def test_compile_search_term_returns_empty_for_infraspecific(self, api_instance):
         data = [{"ScientificName": "Quercus robur var. robur", "NameId": 1}]
@@ -137,7 +138,8 @@ class TestTropicosUnitTests(BaseAPIUnitTests):
         data = [{"ScientificName": "Quercus robur", "NameId": 99, "Author": "L."}]
         result = api_instance._compile_synonym_search_term(data)
         assert len(result) == 1
-        assert result[0]["name"] == "Quercus robur"
+        assert result[0]["genus"] == "Quercus"
+        assert result[0]["species"] == "robur"
 
 
 class TestTropicosIntegrationTests(BaseAPIIntegrationTests):

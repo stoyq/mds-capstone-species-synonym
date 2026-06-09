@@ -19,7 +19,7 @@ import xml.etree.ElementTree as ET
 import requests
 from dotenv import load_dotenv
 
-from scripts.utils.normalize_query_string import normalize_query_string
+from scripts.utils.normalize_strings import normalize_scientific_name
 
 load_dotenv()  # Read environment variables from .env file
 
@@ -134,7 +134,7 @@ def get_genbank_synonyms(query):
         {"Amanita muscaria": [], "Agaricus muscarius": []}
     """
     # Normalize to ensure consistent API queries and dict keys
-    query = normalize_query_string(query)
+    query = normalize_scientific_name(query)
 
     # Fetch the primary taxon record for the query
     primary_ids = _esearch_ids(query)

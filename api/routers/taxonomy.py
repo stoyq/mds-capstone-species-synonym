@@ -14,9 +14,9 @@ _PROJECT_ROOT = Path(__file__).parent.parent.parent
 if str(_PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(_PROJECT_ROOT))
 
-from scripts.utils.normalize_query_string import normalize_query_string
-from scripts.utils.router import ANIMALIA_APIS, PLANTAE_APIS, FUNGI_APIS, TaxonRouter
 from scripts.apis_pipe.gbif import GBIFAPI
+from scripts.utils.normalize_strings import normalize_scientific_name
+from scripts.utils.router import ANIMALIA_APIS, FUNGI_APIS, PLANTAE_APIS, TaxonRouter
 
 router = APIRouter()
 
@@ -24,7 +24,16 @@ _taxon_router = TaxonRouter(gbif_client=GBIFAPI())
 _SAMPLE_DIR = _PROJECT_ROOT / "data" / "sample"
 _ALL_APIS: list[str] = list(dict.fromkeys(ANIMALIA_APIS + PLANTAE_APIS + FUNGI_APIS))
 
-_RANKS = ["Kingdom", "Phylum", "Class", "Order", "Family", "Subfamily", "Genus", "Species"]
+_RANKS = [
+    "Kingdom",
+    "Phylum",
+    "Class",
+    "Order",
+    "Family",
+    "Subfamily",
+    "Genus",
+    "Species",
+]
 
 
 def _query_to_filename(query: str) -> str:
@@ -42,7 +51,8 @@ def _query_to_filename(query: str) -> str:
         characters removed, for example ``"amanita_muscaria"``.
     """
     import re
-    normalized = normalize_query_string(query)
+
+    normalized = normalize_scientific_name(query)
     filename = normalized.lower().replace(" ", "_")
     return re.sub(r"[^a-z0-9_]", "", filename)
 
@@ -70,12 +80,17 @@ def _mock_search(query: str) -> pd.DataFrame:
     csv_path = _SAMPLE_DIR / f"sample_table_data_{_query_to_filename(query)}.csv"
     if not csv_path.exists():
         available = [
-            normalize_query_string(f.stem.removeprefix("sample_table_data_").replace("_", " "))
+            normalize_scientific_name(
+                f.stem.removeprefix("sample_table_data_").replace("_", " ")
+            )
             for f in sorted(_SAMPLE_DIR.glob("sample_table_data_*.csv"))
         ]
         raise HTTPException(
             status_code=404,
-            detail={"message": f"No sample data found for '{query}'.", "available": available},
+            detail={
+                "message": f"No sample data found for '{query}'.",
+                "available": available,
+            },
         )
     return pd.read_csv(csv_path)
 
@@ -136,12 +151,16 @@ def _build_taxonomy(df: pd.DataFrame) -> tuple[list[dict], list[str]]:
         entry: dict = {"source": str(source), "synonym_count": synonym_count}
         for rank in rank_cols:
             val = ref.get(col_map[rank.lower()])
-            entry[rank] = str(val).strip() if pd.notna(val) and str(val).strip() else None
+            entry[rank] = (
+                str(val).strip() if pd.notna(val) and str(val).strip() else None
+            )
 
         rows.append(entry)
 
     # Keep only ranks with at least one non-None value
-    present_ranks = [r for r in rank_cols if any(row.get(r) is not None for row in rows)]
+    present_ranks = [
+        r for r in rank_cols if any(row.get(r) is not None for row in rows)
+    ]
 
     return rows, present_ranks
 
@@ -206,7 +225,9 @@ def taxonomy(
     if mock:
         df = _mock_search(query)
     else:
-        raise HTTPException(status_code=501, detail="Live search is not yet implemented.")
+        raise HTTPException(
+            status_code=501, detail="Live search is not yet implemented."
+        )
 
     rows, present_ranks = _build_taxonomy(df)
     disagreements = _find_disagreements(rows, present_ranks)

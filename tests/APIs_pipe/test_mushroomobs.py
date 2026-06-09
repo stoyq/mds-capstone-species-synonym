@@ -90,7 +90,8 @@ class TestMushroomObsUnitTests(BaseAPIUnitTests):
         data = [{"name": "Agaricus muscarius", "misspelled": False, "author": "Lam."}]
         result = api_instance._compile_synonyms(data)
         assert len(result) == 1
-        assert result[0]["name"] == "Agaricus muscarius"
+        assert result[0]["genus"] == "Agaricus"
+        assert result[0]["species"] == "muscarius"
 
     def test_compile_search_term_skips_misspellings(self, api_instance):
         data = [{"name": "Amanitaa muscaria", "misspelled": True}]
@@ -103,7 +104,8 @@ class TestMushroomObsUnitTests(BaseAPIUnitTests):
         ]
         result = api_instance._compile_synonym_search_term(data)
         assert len(result) == 1
-        assert result[0]["name"] == "Amanita muscaria"
+        assert result[0]["genus"] == "Amanita"
+        assert result[0]["species"] == "muscaria"
 
 
 class TestMushroomObsIntegrationTests(BaseAPIIntegrationTests):

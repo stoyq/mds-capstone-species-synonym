@@ -32,24 +32,23 @@ _PROJECT_ROOT = Path(__file__).parent.parent.parent
 if str(_PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(_PROJECT_ROOT))
 
-from scripts.utils.normalize_query_string import normalize_query_string  # noqa: E402
-
+from scripts.utils.normalize_strings import normalize_scientific_name  # noqa: E402
 
 # ── Black-and-white node palette ─────────────────────────────────────────────
-_QUERY_BG     = "#FFFFFF"   # query node
+_QUERY_BG = "#FFFFFF"  # query node
 _QUERY_BORDER = "#333333"
 
-_DB_BG        = "#EEEEEE"   # source / DB nodes — light grey so they read as "headers"
-_DB_BORDER    = "#333333"
+_DB_BG = "#EEEEEE"  # source / DB nodes — light grey so they read as "headers"
+_DB_BORDER = "#333333"
 
-_SYN_BG       = "#FFFFFF"   # synonym / name nodes — plain white
-_SYN_BORDER   = "#555555"   # slightly lighter border than DB nodes
+_SYN_BG = "#FFFFFF"  # synonym / name nodes — plain white
+_SYN_BORDER = "#555555"  # slightly lighter border than DB nodes
 
 
 # ── Layout constants (vis.js pixel coordinates) ───────────────────────────────
-_ROW_HEIGHT    = 150   # vertical gap between source rows
-_SYN_X_OFFSET  = 280   # x position of the first synonym node in a row
-_SYN_X_SPACING = 110   # x distance between consecutive synonym nodes
+_ROW_HEIGHT = 150  # vertical gap between source rows
+_SYN_X_OFFSET = 280  # x position of the first synonym node in a row
+_SYN_X_SPACING = 110  # x distance between consecutive synonym nodes
 
 
 # ── vis.js graph options ──────────────────────────────────────────────────────
@@ -118,16 +117,17 @@ _CLICK_HANDLER_JS = """<script>
 # ── Source → search-page URL templates (used for the DB / source nodes) ──────
 # Keyed by lowercase source name.  Set to None when no search page exists.
 _SOURCE_URL_TEMPLATES: dict[str, str | None] = {
-    "gbif":            "https://www.gbif.org/search?q={}",
-    "genbank":         "https://www.ncbi.nlm.nih.gov/search/all/?term={}",
-    "mushroomobs":     None,
-    "mycoportal":      "https://mycoportal.org/portal/taxa/index.php?taxon={}",
+    "gbif": "https://www.gbif.org/search?q={}",
+    "genbank": "https://www.ncbi.nlm.nih.gov/search/all/?term={}",
+    "mushroomobs": None,
+    "mycoportal": "https://mycoportal.org/portal/taxa/index.php?taxon={}",
     "bryophyteportal": "https://bryophyteportal.org/portal/taxa/index.php?taxon={}",
-    "macroalgae":      "https://macroalgae.org/portal/taxa/index.php?taxon={}",
+    "macroalgae": "https://macroalgae.org/portal/taxa/index.php?taxon={}",
 }
 
 
 # ── Data helpers ──────────────────────────────────────────────────────────────
+
 
 def _synonym_node_label(name: str) -> str:
     """Italic binomial label split across two lines; single-word names in bold."""
@@ -155,9 +155,9 @@ def _df_to_results(df: pd.DataFrame) -> dict[str, list[dict]]:
     for source, group in df.groupby("Source Name", sort=False):
         rows: list[dict] = []
         for _, row in group.iterrows():
-            genus   = str(row.get("Genus",   "")).strip()
+            genus = str(row.get("Genus", "")).strip()
             species = str(row.get("Species", "")).strip()
-            full_name = normalize_query_string(f"{genus} {species}".strip())
+            full_name = normalize_scientific_name(f"{genus} {species}".strip())
 
             raw_url = row.get("Source Link")
             url = str(raw_url) if pd.notna(raw_url) and raw_url else None
@@ -171,6 +171,7 @@ def _df_to_results(df: pd.DataFrame) -> dict[str, list[dict]]:
 
 # ── Graph construction ────────────────────────────────────────────────────────
 
+
 def _build_graph(query: str, results: dict[str, list[dict]]) -> str:
     """Build and return the vis.js graph as a complete HTML string.
 
@@ -181,10 +182,10 @@ def _build_graph(query: str, results: dict[str, list[dict]]) -> str:
     net = Network(height="650px", width="100%", bgcolor="#fafafa")
     net.set_options(_GRAPH_OPTIONS)
 
-    sources    = list(results.keys())
+    sources = list(results.keys())
     total_rows = len(sources)
     # Vertically centre the query node among all source rows
-    query_y    = _ROW_HEIGHT * (total_rows + 1) / 2
+    query_y = _ROW_HEIGHT * (total_rows + 1) / 2
 
     # ── Query node (far left) ────────────────────────────────────────────────
     net.add_node(
@@ -201,10 +202,10 @@ def _build_graph(query: str, results: dict[str, list[dict]]) -> str:
 
     for row_idx, (source, name_rows) in enumerate(results.items()):
         count = len(name_rows)
-        db_y  = _ROW_HEIGHT * (row_idx + 1)
+        db_y = _ROW_HEIGHT * (row_idx + 1)
 
         # ── Source / DB node ─────────────────────────────────────────────────
-        noun     = "name" if count == 1 else "names"
+        noun = "name" if count == 1 else "names"
         db_label = (
             f"<b>{source}</b>\n{count} {noun} found"
             if count
@@ -212,7 +213,7 @@ def _build_graph(query: str, results: dict[str, list[dict]]) -> str:
         )
 
         template = _SOURCE_URL_TEMPLATES.get(source.lower())
-        db_url   = template.format(query.replace(" ", "+")) if template else None
+        db_url = template.format(query.replace(" ", "+")) if template else None
 
         net.add_node(
             source,
@@ -230,9 +231,9 @@ def _build_graph(query: str, results: dict[str, list[dict]]) -> str:
 
         # ── Name / synonym nodes (extend right) ──────────────────────────────
         for j, entry in enumerate(name_rows):
-            name    = entry["name"]
-            url     = entry["url"]
-            status  = entry["status"]
+            name = entry["name"]
+            url = entry["url"]
+            status = entry["status"]
             node_id = f"{source}|{name}"
 
             tooltip = f"{name}"
@@ -260,6 +261,7 @@ def _build_graph(query: str, results: dict[str, list[dict]]) -> str:
 
 # ── Public render entry-point ─────────────────────────────────────────────────
 
+
 def render() -> None:
     df: pd.DataFrame | None = st.session_state.get("search_results")
     query: str = st.session_state.get("last_search_query", "").strip()
@@ -273,9 +275,11 @@ def render() -> None:
     required_cols = {"Source Name", "Genus", "Species"}
     missing = required_cols - set(df.columns)
     if missing:
-        st.error(f"Search results are missing expected columns: {', '.join(sorted(missing))}")
+        st.error(
+            f"Search results are missing expected columns: {', '.join(sorted(missing))}"
+        )
         return
 
     results = _df_to_results(df)
-    html    = _build_graph(query or "?", results)
+    html = _build_graph(query or "?", results)
     components.html(html, height=680, scrolling=False)

@@ -1,0 +1,10 @@
+{
+  "author": "F. Michx.",
+  "class": "gov.usgs.itis.itis_service.data.SvcItisTerm",
+  "commonNames": [
+    null
+  ],
+  "nameUsage": "not accepted",
+  "scientificName": "Quercus borealis",
+  "tsn": "19303"
+}

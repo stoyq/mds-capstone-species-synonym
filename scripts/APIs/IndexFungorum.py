@@ -16,7 +16,7 @@ import xml.etree.ElementTree as ET
 
 import requests
 
-from scripts.utils.normalize_query_string import normalize_query_string
+from scripts.utils.normalize_strings import normalize_scientific_name
 
 IF_BASE = "https://www.indexfungorum.org/ixfwebservice/fungus.asmx"
 
@@ -108,7 +108,7 @@ def get_indexfungorum_synonyms(species_name: str) -> dict:
         {"Amanita muscaria": [], "Agaricus muscarius": []}
     """
     # Normalize to ensure consistent API queries and dict keys
-    species_name = normalize_query_string(species_name)
+    species_name = normalize_scientific_name(species_name)
 
     key = _name_search(species_name)
     if key is None:

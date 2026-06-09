@@ -9,7 +9,7 @@ Main entry point: get_checklistbank_synonyms(query)
 
 import requests
 
-from scripts.utils.normalize_query_string import normalize_query_string
+from scripts.utils.normalize_strings import normalize_scientific_name
 
 CLB_BASE = "https://api.checklistbank.org"
 DATASET = "3LR"  # Latest COL release
@@ -46,7 +46,7 @@ def get_checklistbank_synonyms(species_name: str) -> dict:
         return {}
 
     # Normalize to ensure consistent API queries and dict keys
-    species_name = normalize_query_string(species_name)
+    species_name = normalize_scientific_name(species_name)
 
     # Step 1: Match the species name to get the taxon ID
     match_resp = requests.get(
@@ -79,10 +79,7 @@ def get_checklistbank_synonyms(species_name: str) -> dict:
 
     # Response has three keys: homotypic (list), heterotypic (list),
     # heterotypicGroups (list of lists). Collect species-rank entries from all.
-    all_items = (
-        syn_data.get("homotypic", [])
-        + syn_data.get("heterotypic", [])
-    )
+    all_items = syn_data.get("homotypic", []) + syn_data.get("heterotypic", [])
     for group in syn_data.get("heterotypicGroups", []):
         all_items += group
 

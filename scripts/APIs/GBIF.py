@@ -1,6 +1,6 @@
 import requests
 
-from scripts.utils.normalize_query_string import normalize_query_string
+from scripts.utils.normalize_strings import normalize_scientific_name
 
 # Maps GBIF rank strings to output category keys
 _RANK_CATEGORIES = {
@@ -26,7 +26,7 @@ def get_gbif_synonyms(species_name: str) -> dict:
         {"Amanita muscaria": [], "Agaricus muscarius": []}
     """
     # Normalize to ensure consistent API queries and dict keys
-    species_name = normalize_query_string(species_name)
+    species_name = normalize_scientific_name(species_name)
 
     match_resp = requests.get(
         "https://api.gbif.org/v1/species/match",

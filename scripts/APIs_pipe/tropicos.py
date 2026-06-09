@@ -8,7 +8,7 @@ import os
 
 from dotenv import load_dotenv
 
-from scripts.utils.normalize_query_string import normalize_query_string
+from scripts.utils.normalize_strings import normalize_scientific_name
 
 from .base import SpeciesAPI
 from .config import TROPICOS_API_KEY_PLACEHOLDER, TROPICOS_PORTAL
@@ -217,7 +217,7 @@ class TropicosAPI(SpeciesAPI):
         if self._is_empty(synonym_search_term_data):
             return []
         item = synonym_search_term_data[0]
-        name = normalize_query_string(item["ScientificName"])
+        name = normalize_scientific_name(item["ScientificName"])
         if not name or self._is_infraspecific(name):
             return []
         name_id = self._extract_internal_id(synonym_search_term_data)
@@ -256,7 +256,7 @@ class TropicosAPI(SpeciesAPI):
             syn_info = item.get("SynonymName", {})
             if self._is_empty(syn_info):
                 continue
-            syn_name = normalize_query_string(syn_info.get("ScientificName", ""))
+            syn_name = normalize_scientific_name(syn_info.get("ScientificName", ""))
             if not syn_name or syn_name in seen or self._is_infraspecific(syn_name):
                 continue
             seen.add(syn_name)

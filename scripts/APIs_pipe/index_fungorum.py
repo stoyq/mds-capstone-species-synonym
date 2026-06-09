@@ -13,7 +13,7 @@ Note that this service is notoriously slow and can time out on occasion, so the 
 
 import xml.etree.ElementTree as ET
 
-from scripts.utils.normalize_query_string import normalize_query_string
+from scripts.utils.normalize_strings import normalize_scientific_name
 
 from .base import SpeciesAPI
 from .config import INDEX_FUNGORUM_PORTAL
@@ -71,7 +71,7 @@ class IndexFungorumAPI(SpeciesAPI):
         if root is None:
             return None
         for record in root.findall("IndexFungorum"):
-            rec_name = normalize_query_string(
+            rec_name = normalize_scientific_name(
                 (record.findtext(self._TAGS["name"]) or "").strip()
             )
             if rec_name == name:
@@ -182,7 +182,7 @@ class IndexFungorumAPI(SpeciesAPI):
         candidates = []
         seen = set()
         for record in synonym_data.findall("IndexFungorum"):
-            syn_name = normalize_query_string(
+            syn_name = normalize_scientific_name(
                 (record.findtext(self._TAGS["name"]) or "").strip()
             )
             if not syn_name or syn_name in seen:

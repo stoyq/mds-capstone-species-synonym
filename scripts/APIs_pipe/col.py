@@ -4,7 +4,7 @@ Catalogue of Life API client.
 SpeciesAPI implementation for the Catalogue of Life (COL), served via the ChecklistBank API. COL is a global taxonomic checklist that provides accepted names and synonymies.
 """
 
-from scripts.utils.normalize_query_string import normalize_query_string
+from scripts.utils.normalize_strings import normalize_scientific_name
 
 from .base import SpeciesAPI
 from .config import COL_PORTAL
@@ -176,7 +176,7 @@ class COLAPI(SpeciesAPI):
         # nameusage/search results wrap under "usage"; direct /taxon/{id} records do not
         usage = synonym_search_term_data.get("usage") or synonym_search_term_data
         name_obj = usage.get("name", {})
-        sci_name = normalize_query_string(name_obj.get("scientificName", ""))
+        sci_name = normalize_scientific_name(name_obj.get("scientificName", ""))
         if not sci_name:
             return []
         taxon_id = synonym_search_term_data.get("id", "")
@@ -215,7 +215,7 @@ class COLAPI(SpeciesAPI):
         seen = set()
         for s in synonym_data:
             name_obj = s.get("name", {})
-            syn_name = normalize_query_string(name_obj.get("scientificName", ""))
+            syn_name = normalize_scientific_name(name_obj.get("scientificName", ""))
             if not syn_name or syn_name in seen:
                 continue
             seen.add(syn_name)

@@ -1,0 +1,38 @@
+[
+  {
+    "author": "F. Michx.",
+    "class": "gov.usgs.itis.itis_service.data.SvcTaxonName",
+    "sciName": "Quercus borealis",
+    "tsn": "19303"
+  },
+  {
+    "author": "L.",
+    "class": "gov.usgs.itis.itis_service.data.SvcTaxonName",
+    "sciName": "Quercus rubra var. rubra",
+    "tsn": "195130"
+  },
+  {
+    "author": "(Marshall) Ashe",
+    "class": "gov.usgs.itis.itis_service.data.SvcTaxonName",
+    "sciName": "Quercus borealis var. maxima",
+    "tsn": "195131"
+  },
+  {
+    "author": "(Marshall) Ashe",
+    "class": "gov.usgs.itis.itis_service.data.SvcTaxonName",
+    "sciName": "Quercus maxima",
+    "tsn": "195132"
+  },
+  {
+    "author": "(A. Gray) Fernald",
+    "class": "gov.usgs.itis.itis_service.data.SvcTaxonName",
+    "sciName": "Quercus rubra var. ambigua",
+    "tsn": "195133"
+  },
+  {
+    "author": "(F. Michx.) Farw.",
+    "class": "gov.usgs.itis.itis_service.data.SvcTaxonName",
+    "sciName": "Quercus rubra var. borealis",
+    "tsn": "195134"
+  }
+]

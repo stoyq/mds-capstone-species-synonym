@@ -27,10 +27,10 @@ _PROJECT_ROOT = Path(__file__).parent.parent.parent
 if str(_PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(_PROJECT_ROOT))
 
-from scripts.utils.normalize_query_string import normalize_query_string  # noqa: E402
-
+from scripts.utils.normalize_strings import normalize_scientific_name  # noqa: E402
 
 # ── Data helpers ──────────────────────────────────────────────────────────────
+
 
 def _build_presence_table(df: pd.DataFrame, query: str) -> pd.DataFrame:
     """Return the cross-source presence matrix as a display-ready DataFrame.
@@ -42,18 +42,18 @@ def _build_presence_table(df: pd.DataFrame, query: str) -> pd.DataFrame:
     The row matching *query* is placed first for bold styling.
     All other rows are sorted by descending count of sources.
     """
-    query_normalized = normalize_query_string(query)
-    sources: list[str] = []                          # ordered, first-seen
-    presence: dict[str, dict[str, str]] = {}         # name → {source → url}
+    query_normalized = normalize_scientific_name(query)
+    sources: list[str] = []  # ordered, first-seen
+    presence: dict[str, dict[str, str]] = {}  # name → {source → url}
 
     for _, row in df.iterrows():
-        genus   = str(row.get("Genus",   "") or "").strip()
+        genus = str(row.get("Genus", "") or "").strip()
         species = str(row.get("Species", "") or "").strip()
-        name    = f"{genus} {species}".strip()
-        source  = str(row.get("Source Name", "")).strip()
+        name = f"{genus} {species}".strip()
+        source = str(row.get("Source Name", "")).strip()
 
         raw_url = row.get("Source Link")
-        url     = str(raw_url).strip() if pd.notna(raw_url) and str(raw_url).strip() else ""
+        url = str(raw_url).strip() if pd.notna(raw_url) and str(raw_url).strip() else ""
 
         if source not in sources:
             sources.append(source)
@@ -68,13 +68,15 @@ def _build_presence_table(df: pd.DataFrame, query: str) -> pd.DataFrame:
     rows: list[dict] = []
     for name, src_map in presence.items():
         url_cols = {src: src_map.get(src, "") for src in sources}
-        count    = sum(1 for v in url_cols.values() if v)
-        rows.append({
-            "Name":      name,
-            **url_cols,
-            "_count":    count,
-            "_is_query": normalize_query_string(name) == query_normalized,
-        })
+        count = sum(1 for v in url_cols.values() if v)
+        rows.append(
+            {
+                "Name": name,
+                **url_cols,
+                "_count": count,
+                "_is_query": normalize_scientific_name(name) == query_normalized,
+            }
+        )
 
     rows.sort(key=lambda r: (not r["_is_query"], -r["_count"]))
     for r in rows:
@@ -85,6 +87,7 @@ def _build_presence_table(df: pd.DataFrame, query: str) -> pd.DataFrame:
 
 
 # ── Public render entry-point ─────────────────────────────────────────────────
+
 
 def render() -> None:
     df: pd.DataFrame | None = st.session_state.get("search_results")
@@ -101,7 +104,7 @@ def render() -> None:
         return
 
     presence_df = _build_presence_table(df, query)
-    sources     = [col for col in presence_df.columns if col != "Name"]
+    sources = [col for col in presence_df.columns if col != "Name"]
 
     # Bold the query row (always row 0 after sorting)
     def _bold_query(row: pd.Series) -> list[str]:
