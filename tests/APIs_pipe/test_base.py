@@ -94,6 +94,7 @@ def test_is_empty_element_with_children_is_not_empty(api):
         "Amanita muscaria fo. inzengae",
         "Amanita muscaria cv. test",
         "Amanita muscaria sect. Amanita",
+        "Amanita muscaria muscaria",
     ],
 )
 def test_is_infraspecific_returns_true(api, name):
@@ -178,6 +179,17 @@ def test_format_row_none_value_raises_type_error(api):
             species="muscaria",
             api_internal_id="123",
             author=None,
+        )
+
+
+def test_format_row_unavailable_value_raises_type_error(api):
+    with pytest.raises(TypeError):
+        api._format_row(
+            api_name=GBIF_PORTAL.display_name,
+            genus="Amanita",
+            species="muscaria",
+            api_internal_id="123",
+            author="U",
         )
 
 

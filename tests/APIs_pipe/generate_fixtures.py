@@ -53,6 +53,7 @@ load_dotenv(PROJECT_ROOT / ".env")
 
 from scripts.apis_pipe.config import SYMBIOTA_PORTALS as _SYMBIOTA_PORTALS_CONFIG
 from scripts.utils.normalize_strings import normalize_scientific_name
+from tests.apis_pipe.config import PORTAL_SPECIES, SYMBIOTA_PORTAL_SPECIES
 from tests.apis_pipe.conftest import save_fixture
 
 # ---------------------------------------------------------------------------
@@ -62,95 +63,20 @@ from tests.apis_pipe.conftest import save_fixture
 # Leave it as "" to skip the synonym_b fixtures.
 # ---------------------------------------------------------------------------
 
+_PORTAL_EXTENSIONS: dict[str, dict[str, str]] = {
+    "gbif":           {"query": "json", "synonym_data": "json", "search_term_data": "json"},
+    "col":            {"query": "json", "synonym_data": "json", "search_term_data": "json"},
+    "genbank":        {"query": "json", "synonym_data": "xml",  "search_term_data": "xml"},
+    "index_fungorum": {"query": "xml",  "synonym_data": "xml",  "search_term_data": "json"},  # search_term_data always []
+    "mushroomobs":    {"query": "json", "synonym_data": "json", "search_term_data": "json"},
+    "tropicos":       {"query": "json", "synonym_data": "json", "search_term_data": "json"},
+    "itis":           {"query": "json", "synonym_data": "json", "search_term_data": "json"},
+    "fishbase":       {"query": "json", "synonym_data": "json", "search_term_data": "json"},
+}
+
 PORTALS: dict[str, dict] = {
-    "gbif": {
-        "accepted": "Amanita muscaria",
-        "synonym_a": "Agaricus muscarius",
-        "synonym_b": "Agaricus aureolus",
-        "nonexistent": "Not species",
-        "extensions": {
-            "query": "json",
-            "synonym_data": "json",
-            "search_term_data": "json",
-        },
-    },
-    "col": {
-        "accepted": "Quercus robur",
-        "synonym_a": "Quercus atrosanguinea",
-        "synonym_b": "Quercus feminea",
-        "nonexistent": "Not species",
-        "extensions": {
-            "query": "json",
-            "synonym_data": "json",
-            "search_term_data": "json",
-        },
-    },
-    "genbank": {
-        "accepted": "Amanita muscaria",
-        "synonym_a": "Agaricus muscarius",
-        "synonym_b": "",
-        "nonexistent": "Not species",
-        "extensions": {
-            "query": "json",
-            "synonym_data": "xml",
-            "search_term_data": "xml",
-        },
-    },
-    "index_fungorum": {
-        "accepted": "Amanita muscaria",
-        "synonym_a": "Agaricus muscarius",
-        "synonym_b": "Amanita formosa",
-        "nonexistent": "Not species",
-        "extensions": {
-            "query": "xml",
-            "synonym_data": "xml",
-            "search_term_data": "json",
-        },  # search_term_data always []
-    },
-    "mushroomobs": {
-        "accepted": "Agaricus arvensis",
-        "synonym_a": "Phaeomarasmius chiliotrichi",
-        "synonym_b": "Agaricus exquisitus",
-        "nonexistent": "Not species",
-        "extensions": {
-            "query": "json",
-            "synonym_data": "json",
-            "search_term_data": "json",
-        },
-    },
-    "tropicos": {
-        "accepted": "Betula pendula",
-        "synonym_a": "Betula verrucosa",
-        "synonym_b": "Betula talassica",
-        "nonexistent": "Not species",
-        "extensions": {
-            "query": "json",
-            "synonym_data": "json",
-            "search_term_data": "json",
-        },
-    },
-    "itis": {
-        "accepted": "Quercus rubra",
-        "synonym_a": "Quercus borealis",
-        "synonym_b": "Quercus maxima",
-        "nonexistent": "Not species",
-        "extensions": {
-            "query": "json",
-            "synonym_data": "json",
-            "search_term_data": "json",
-        },
-    },
-    "fishbase": {
-        "accepted": "Gadus morhua",
-        "synonym_a": "Gadus callarias",
-        "synonym_b": "Morhua vulgaris",
-        "nonexistent": "Not species",
-        "extensions": {
-            "query": "json",
-            "synonym_data": "json",
-            "search_term_data": "json",
-        },
-    },
+    name: {**PORTAL_SPECIES[name], "extensions": _PORTAL_EXTENSIONS[name]}
+    for name in PORTAL_SPECIES
 }
 
 # ---------------------------------------------------------------------------
@@ -164,77 +90,18 @@ PORTALS: dict[str, dict] = {
 # "extensions" always uses JSON; change an entry if a portal returns another type.
 # ---------------------------------------------------------------------------
 
-# Base entries come from config; species overridden below.
+_SYMBIOTA_JSON_EXTENSIONS = {"query": "json", "synonym_data": "json", "search_term_data": "json"}
+
 SYMBIOTA_PORTALS: dict[str, dict] = {
     p.display_name: {
-        "accepted": "",
-        "synonym_a": "",
-        "synonym_b": "",
-        "nonexistent": "Not species",
-        "extensions": {
-            "query": "json",
-            "synonym_data": "json",
-            "search_term_data": "json",
-        },
+        **SYMBIOTA_PORTAL_SPECIES.get(
+            p.display_name,
+            {"accepted": "", "synonym_a": "", "synonym_b": "", "nonexistent": "Not species"},
+        ),
+        "extensions": _SYMBIOTA_JSON_EXTENSIONS,
     }
     for p in _SYMBIOTA_PORTALS_CONFIG
 }
-
-SYMBIOTA_PORTALS["MyCoPortal"].update(
-    accepted="Agaricus arvensis",
-    synonym_a="Agaricus fissuratus",
-    synonym_b="Psalliota arvensis",
-)
-SYMBIOTA_PORTALS["Lichen Portal"].update(
-    accepted="Xanthoria parietina",
-    synonym_a="Geissodea parietina",
-    synonym_b="Xanthoria extanea",
-)
-SYMBIOTA_PORTALS["Bryophyte Portal"].update(
-    accepted="Pohlia nutans",
-    synonym_a="Bryum afronutans",
-    synonym_b="Pohlia polygama",
-)
-SYMBIOTA_PORTALS["CCH2"].update(
-    accepted="Heteromeles arbutifolia",
-    synonym_a="Heteromeles fremontiana",
-    synonym_b="Photinia arbutifolia",
-)
-SYMBIOTA_PORTALS["SERNEC"].update(
-    accepted="Magnolia grandiflora",
-    synonym_a="Magnolia foetida",
-    synonym_b="Magnolia tomentosa",
-)
-SYMBIOTA_PORTALS["Algae Herbarium Portal"].update(
-    accepted="Ulva intestinalis",
-    synonym_a="Ilea intestinalis",
-    synonym_b="Tetraspora intestinalis",
-)
-SYMBIOTA_PORTALS["Pterido Portal"].update(
-    accepted="Dryopteris filix-mas",
-    synonym_a="Filix filix-mas",
-    synonym_b="Polystichum polysorum",
-)
-SYMBIOTA_PORTALS["CNH"].update(
-    accepted="Impatiens capensis",
-    synonym_a="Impatiens biflora",
-    synonym_b="Impatiens fulva",
-)
-SYMBIOTA_PORTALS["Mid-Atlantic Herbaria Consortium"].update(
-    accepted="Quercus rubra",
-    synonym_a="Quercus borealis",
-    synonym_b="Quercus maxima",
-)
-SYMBIOTA_PORTALS["swbiodiversity"].update(
-    accepted="Quercus rubra",
-    synonym_a="Quercus borealis",
-    synonym_b="Quercus maxima",
-)
-SYMBIOTA_PORTALS["NANSH"].update(
-    accepted="Magnolia foetida",
-    synonym_a="Magnolia grandiflora",
-    synonym_b="Magnolia tomentosa",
-)
 
 
 # ---------------------------------------------------------------------------

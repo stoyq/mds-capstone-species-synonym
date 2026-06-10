@@ -22,30 +22,21 @@ import pytest
 
 from scripts.apis_pipe.config import SYMBIOTA_PORTAL_BY_NAME
 from scripts.apis_pipe.symbiota import SymbiotaAPI
+from tests.apis_pipe.config import FIXTURE_SKIP_MSG, SYMBIOTA_PORTAL_SPECIES
 from tests.apis_pipe.conftest import load_fixture
 from tests.apis_pipe.template_integration_tests import BaseAPIIntegrationTests
 from tests.apis_pipe.template_unit_tests import BaseAPIUnitTests
 
-_SKIP = "Fixture not generated yet — run: python tests/apis_pipe/generate_fixtures.py"
+_SKIP = FIXTURE_SKIP_MSG
 
 # Portal registry: display_name → known_accepted_name.
 #
 # display_name     — must match a key in scripts.apis_pipe.config.SYMBIOTA_PORTAL_BY_NAME
 #                    and is used as the fixture directory (fixtures/symbiota/<display_name>/).
-# known_accepted_name — drives test_get_synonyms_synonym_input_contains_accepted_name.
-#                       Leave as "" for portals whose accepted species are not yet confirmed.
+# known_accepted_name — drives test_get_synonyms_synonym_input_contains_accepted_name
+#                       and provides valid_species_name for integration tests.
 _PORTALS: dict[str, str] = {
-    "MyCoPortal":                    "Amanita muscaria",
-    "Lichen Portal":                 "",
-    "Bryophyte Portal":              "",
-    "CCH2":                          "",
-    "SERNEC":                        "",
-    "NANSH":                         "",
-    "Algae Herbarium Portal":        "",
-    "Pterido Portal":                "",
-    "CNH":                           "",
-    "Mid-Atlantic Herbaria Consortium": "",
-    "swbiodiversity":                "",
+    name: cfg["accepted"] for name, cfg in SYMBIOTA_PORTAL_SPECIES.items()
 }
 
 

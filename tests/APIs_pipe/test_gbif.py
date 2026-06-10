@@ -11,12 +11,13 @@ Run integration tests (live network):
 import pytest
 
 from scripts.apis_pipe.gbif import GBIFAPI
+from tests.apis_pipe.config import FIXTURE_SKIP_MSG, PORTAL_SPECIES
 from tests.apis_pipe.conftest import load_fixture
 from tests.apis_pipe.template_integration_tests import BaseAPIIntegrationTests
 from tests.apis_pipe.template_unit_tests import BaseAPIUnitTests
 
 _API = "gbif"
-_SKIP = "Fixture not generated yet — run: python tests/apis_pipe/generate_fixtures.py"
+_SKIP = FIXTURE_SKIP_MSG
 
 
 def _json(filename):
@@ -28,7 +29,7 @@ def _json(filename):
 
 class TestGBIFUnitTests(BaseAPIUnitTests):
     supports_symmetric_search = True
-    known_accepted_name = "Amanita muscaria"
+    known_accepted_name = PORTAL_SPECIES["gbif"]["accepted"]
 
     @pytest.fixture
     def api_instance(self):
