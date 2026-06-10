@@ -62,90 +62,94 @@ from tests.apis_pipe.conftest import save_fixture
 # Leave it as "" to skip the synonym_b fixtures.
 # ---------------------------------------------------------------------------
 
-SCENARIOS: dict[str, dict[str, str]] = {
+PORTALS: dict[str, dict] = {
     "gbif": {
         "accepted": "Amanita muscaria",
         "synonym_a": "Agaricus muscarius",
         "synonym_b": "Agaricus aureolus",
+        "nonexistent": "Not species",
+        "extensions": {
+            "query": "json",
+            "synonym_data": "json",
+            "search_term_data": "json",
+        },
     },
     "col": {
         "accepted": "Quercus robur",
         "synonym_a": "Quercus atrosanguinea",
         "synonym_b": "Quercus feminea",
+        "nonexistent": "Not species",
+        "extensions": {
+            "query": "json",
+            "synonym_data": "json",
+            "search_term_data": "json",
+        },
     },
     "genbank": {
         "accepted": "Amanita muscaria",
         "synonym_a": "Agaricus muscarius",
         "synonym_b": "",
+        "nonexistent": "Not species",
+        "extensions": {
+            "query": "json",
+            "synonym_data": "xml",
+            "search_term_data": "xml",
+        },
     },
     "index_fungorum": {
         "accepted": "Amanita muscaria",
         "synonym_a": "Agaricus muscarius",
         "synonym_b": "Amanita formosa",
+        "nonexistent": "Not species",
+        "extensions": {
+            "query": "xml",
+            "synonym_data": "xml",
+            "search_term_data": "json",
+        },  # search_term_data always []
     },
     "mushroomobs": {
         "accepted": "Agaricus arvensis",
         "synonym_a": "Phaeomarasmius chiliotrichi",
         "synonym_b": "Agaricus exquisitus",
+        "nonexistent": "Not species",
+        "extensions": {
+            "query": "json",
+            "synonym_data": "json",
+            "search_term_data": "json",
+        },
     },
     "tropicos": {
         "accepted": "Betula pendula",
         "synonym_a": "Betula verrucosa",
         "synonym_b": "Betula talassica",
+        "nonexistent": "Not species",
+        "extensions": {
+            "query": "json",
+            "synonym_data": "json",
+            "search_term_data": "json",
+        },
     },
     "itis": {
         "accepted": "Quercus rubra",
         "synonym_a": "Quercus borealis",
         "synonym_b": "Quercus maxima",
+        "nonexistent": "Not species",
+        "extensions": {
+            "query": "json",
+            "synonym_data": "json",
+            "search_term_data": "json",
+        },
     },
     "fishbase": {
         "accepted": "Gadus morhua",
         "synonym_a": "Gadus callarias",
         "synonym_b": "Morhua vulgaris",
-    },
-}
-
-# File extensions for each method's return type, keyed by api_name.
-EXTENSIONS: dict[str, dict[str, str]] = {
-    "gbif": {
-        "query": "json",
-        "synonym_data": "json",
-        "search_term_data": "json",
-    },
-    "col": {
-        "query": "json",
-        "synonym_data": "json",
-        "search_term_data": "json",
-    },
-    "genbank": {
-        "query": "json",
-        "synonym_data": "xml",
-        "search_term_data": "xml",
-    },
-    "index_fungorum": {
-        "query": "xml",
-        "synonym_data": "xml",
-        "search_term_data": "json",  # always []
-    },
-    "mushroomobs": {
-        "query": "json",
-        "synonym_data": "json",
-        "search_term_data": "json",
-    },
-    "tropicos": {
-        "query": "json",
-        "synonym_data": "json",
-        "search_term_data": "json",
-    },
-    "itis": {
-        "query": "json",
-        "synonym_data": "json",
-        "search_term_data": "json",
-    },
-    "fishbase": {
-        "query": "json",
-        "synonym_data": "json",
-        "search_term_data": "json",
+        "nonexistent": "Not species",
+        "extensions": {
+            "query": "json",
+            "synonym_data": "json",
+            "search_term_data": "json",
+        },
     },
 }
 
@@ -166,6 +170,7 @@ SYMBIOTA_PORTALS: dict[str, dict] = {
         "accepted": "",
         "synonym_a": "",
         "synonym_b": "",
+        "nonexistent": "Not species",
         "extensions": {
             "query": "json",
             "synonym_data": "json",
@@ -313,13 +318,18 @@ def generate_for_scenario(
     try:
         query_data = api._fetch_query_data(name)
     except Exception as e:
-        print(f"  [{api_name}/{scenario_label}] _fetch_query_data raised {e!r}")
+        print(
+            f"  [{api_name}/{scenario_label}] _fetch_query_data raised {e!r} — no data saved."
+        )
         return
 
     save_fixture(query_data, api_name, f"query_{scenario_label}.{ext['query']}")
     print(
         f"  [{api_name}/{scenario_label}] saved query_{scenario_label}.{ext['query']}"
     )
+
+    if scenario_label == "nonexistent":
+        return
 
     if api._is_empty(query_data):
         print(
@@ -329,9 +339,11 @@ def generate_for_scenario(
 
     # --- synonym_data ---
     try:
-        synonym_data = api._fetch_synonym_data(query_data)
+        synonym_data = api._fetch_synonym_data(query_data)  # type: ignore[arg-type]
     except Exception as e:
-        print(f"  [{api_name}/{scenario_label}] _fetch_synonym_data raised {e!r}")
+        print(
+            f"  [{api_name}/{scenario_label}] _fetch_synonym_data raised {e!r} — no data saved."
+        )
         return
 
     save_fixture(
@@ -343,10 +355,10 @@ def generate_for_scenario(
 
     # --- search_term_data ---
     try:
-        search_term_data = api._fetch_synonym_search_term_data(query_data, synonym_data)
+        search_term_data = api._fetch_synonym_search_term_data(query_data, synonym_data)  # type: ignore[arg-type]
     except Exception as e:
         print(
-            f"  [{api_name}/{scenario_label}] _fetch_synonym_search_term_data raised {e!r}"
+            f"  [{api_name}/{scenario_label}] _fetch_synonym_search_term_data raised {e!r} — no data saved."
         )
         return
 
@@ -363,36 +375,39 @@ def generate_for_scenario(
 def _scenario_items(scenario_map: dict, scenario_filter: str | None):
     """Return (label, species) pairs to generate, optionally filtered."""
     label_map = {
-        "accepted": (scenario_map["accepted"],),
-        "synonym_a": (scenario_map["synonym_a"],),
-        "synonym_b": (scenario_map["synonym_b"],),
+        "accepted": scenario_map["accepted"],
+        "synonym_a": scenario_map["synonym_a"],
+        "synonym_b": scenario_map["synonym_b"],
+        "nonexistent": scenario_map["nonexistent"],
     }
     if scenario_filter:
         if scenario_filter not in label_map:
             raise ValueError(
                 f"Unknown scenario {scenario_filter!r}. Choose from {list(label_map)}"
             )
-        return [(scenario_filter, label_map[scenario_filter][0])]
-    return [(k, v[0]) for k, v in label_map.items()]
+        return [(scenario_filter, label_map[scenario_filter])]
+    return list(label_map.items())
 
 
 def generate_all(
     api_filter: str | None = None, scenario_filter: str | None = None
 ) -> None:
     # --- Non-Symbiota APIs ---
-    non_symbiota = list(SCENARIOS.keys())
+    non_symbiota = list(PORTALS.keys())
     if api_filter and not api_filter.startswith("symbiota"):
-        non_symbiota = [api_filter] if api_filter in SCENARIOS else []
+        non_symbiota = [api_filter] if api_filter in PORTALS else []
 
     for api_name in non_symbiota:
         print(f"\n=== {api_name} ===")
         try:
-            items = _scenario_items(SCENARIOS[api_name], scenario_filter)
+            items = _scenario_items(PORTALS[api_name], scenario_filter)
         except ValueError as e:
             print(f"  {e}")
             continue
         for label, species in items:
-            generate_for_scenario(api_name, label, species, EXTENSIONS[api_name])
+            generate_for_scenario(
+                api_name, label, species, PORTALS[api_name]["extensions"]
+            )
 
     # --- Symbiota portals ---
     if api_filter and not api_filter.startswith("symbiota"):

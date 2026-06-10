@@ -1,6 +1,6 @@
 {
   "version": 2.0,
-  "run_date": "2026-06-09T23:03:13.735Z",
+  "run_date": "2026-06-09T23:29:04.671Z",
   "query": "SELECT DISTINCT `names`.* FROM `names` WHERE (`names`.`id` IN (1150, 1344, 25899, 25900, 25901, 25902, 25904, 25909, 25910, 60259)) AND (`names`.`correct_spelling_id` IS NULL) AND (`names`.`correct_spelling_id` IS NULL) ORDER BY `names`.`id` ASC",
   "number_of_records": 9,
   "number_of_pages": 1,
@@ -1048,5 +1048,5 @@
       ]
     }
   ],
-  "run_time": 0.287698668
+  "run_time": 0.260080833
 }
