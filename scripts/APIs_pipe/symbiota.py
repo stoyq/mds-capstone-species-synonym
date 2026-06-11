@@ -413,16 +413,18 @@ class SymbiotaAPI(SpeciesAPI):
         if not name or len(name.split()) < 2 or self._is_infraspecific(name):
             return []
         genus, species = self._extract_genus_species(name)
-        row_kwargs: dict = dict(
-            api_name=self.portal_name,
-            genus=genus,
-            species=species,
-            api_internal_id=str(self.accepted_id),
-            author=synonym_search_term_data.get("author", ""),
-        )
-        if self.accepted_id:
-            row_kwargs["api_link"] = f"{self.BASE_URL}/taxa/index.php?tid={self.accepted_id}"
-        return [self._format_row(**row_kwargs)]
+        return [
+            self._format_row(
+                api_name=self.portal_name,
+                genus=genus,
+                species=species,
+                api_internal_id=str(self.accepted_id),
+                author=synonym_search_term_data.get("author", ""),
+                api_link=f"{self.BASE_URL}/taxa/index.php?tid={self.accepted_id}"
+                if self.accepted_id
+                else "",
+            )
+        ]
 
     def _compile_synonyms(self, synonym_data: list[dict]) -> list[dict]:
         """
@@ -450,14 +452,16 @@ class SymbiotaAPI(SpeciesAPI):
             if name not in seen:
                 seen.add(name)
                 genus, species = self._extract_genus_species(name)
-                row_kwargs: dict = dict(
-                    api_name=self.portal_name,
-                    genus=genus,
-                    species=species,
-                    api_internal_id=str(self.accepted_id),  # symbiota portals only have accepted ID
-                    author=item.get("author", ""),
+                results.append(
+                    self._format_row(
+                        api_name=self.portal_name,
+                        genus=genus,
+                        species=species,
+                        api_internal_id=str(self.accepted_id),  # symbiota portals only have accepted ID
+                        author=item.get("author", ""),
+                        api_link=f"{self.BASE_URL}/taxa/index.php?taxon={self.accepted_id}"
+                        if self.accepted_id
+                        else "",
+                    )
                 )
-                if self.accepted_id:
-                    row_kwargs["api_link"] = f"{self.BASE_URL}/taxa/index.php?taxon={self.accepted_id}"
-                results.append(self._format_row(**row_kwargs))
         return results
