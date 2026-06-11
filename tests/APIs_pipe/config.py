@@ -94,8 +94,8 @@ SYMBIOTA_PORTAL_SPECIES: dict[str, dict[str, str]] = {
         "nonexistent": "Not species",
     },
     "NANSH": {
-        "accepted": "Magnolia foetida",
-        "synonym_a": "Magnolia grandiflora",
+        "accepted": "Magnolia grandiflora",
+        "synonym_a": "Magnolia foetida",
         "synonym_b": "Magnolia tomentosa",
         "nonexistent": "Not species",
     },

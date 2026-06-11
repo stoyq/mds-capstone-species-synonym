@@ -410,7 +410,7 @@ class SymbiotaAPI(SpeciesAPI):
             synonym_search_term_data.get("sciname", "")
             or synonym_search_term_data.get("scientificName", "")
         )
-        if not name or self._is_infraspecific(name):
+        if not name or len(name.split()) < 2 or self._is_infraspecific(name):
             return []
         genus, species = self._extract_genus_species(name)
         row_kwargs: dict = dict(
@@ -445,7 +445,7 @@ class SymbiotaAPI(SpeciesAPI):
         results = []
         for item in synonym_data:
             name = normalize_scientific_name(item["name"])
-            if not name or self._is_infraspecific(name):
+            if not name or len(name.split()) < 2 or self._is_infraspecific(name):
                 continue
             if name not in seen:
                 seen.add(name)
