@@ -105,41 +105,40 @@ class TestGenBankUnitTests(BaseAPIUnitTests):
     # --- GenBank-specific extra unit tests ---
 
     def test_fetch_query_data_returns_empty_when_no_id_list(
-        self, api_instance, monkeypatch
+        self, api_instance, monkeypatch, mock_query_accepted
     ):
-        monkeypatch.setattr(
-            api_instance,
-            "_fetch_JSON",
-            lambda *a, **kw: {"esearchresult": {"idlist": []}},
-        )
+        empty = {
+            **mock_query_accepted,
+            "esearchresult": {**mock_query_accepted["esearchresult"], "idlist": []},
+        }
+        monkeypatch.setattr(api_instance, "_fetch_JSON", lambda *a, **kw: empty)
         result = api_instance._fetch_query_data("Amanita muscaria")
         assert api_instance._is_empty(result)
 
     def test_fetch_query_data_returns_data_when_id_found(
-        self, api_instance, monkeypatch
+        self, api_instance, monkeypatch, mock_query_accepted
     ):
-        fake_response = {"esearchresult": {"idlist": ["12345"]}}
-        monkeypatch.setattr(api_instance, "_fetch_JSON", lambda *a, **kw: fake_response)
+        monkeypatch.setattr(
+            api_instance, "_fetch_JSON", lambda *a, **kw: mock_query_accepted
+        )
         result = api_instance._fetch_query_data("Amanita muscaria")
-        assert result == fake_response
+        assert result == mock_query_accepted
 
     def test_compile_synonyms_skips_taxa_without_other_names(self, api_instance):
+        # Edge case: Taxon with no OtherNames element; not present in any fixture.
         xml_str = "<TaxaSet><Taxon><TaxId>1</TaxId></Taxon></TaxaSet>"
         elem = ET.fromstring(xml_str)
         assert api_instance._compile_synonyms(elem) == []
 
-    def test_compile_synonym_search_term_extracts_scientific_name(self, api_instance):
-        xml_str = (
-            "<TaxaSet><Taxon>"
-            "<TaxId>42</TaxId>"
-            "<ScientificName>Amanita muscaria</ScientificName>"
-            "</Taxon></TaxaSet>"
-        )
-        elem = ET.fromstring(xml_str)
-        result = api_instance._compile_synonym_search_term(elem)
+    def test_compile_synonym_search_term_extracts_scientific_name(
+        self, api_instance, mock_search_term_data_synonym
+    ):
+        result = api_instance._compile_synonym_search_term(mock_search_term_data_synonym)
+        sci_name = mock_search_term_data_synonym.find("Taxon/ScientificName").text
+        parts = sci_name.split()
         assert len(result) == 1
-        assert result[0]["genus"] == "Amanita"
-        assert result[0]["species"] == "muscaria"
+        assert result[0]["genus"] == parts[0]
+        assert result[0]["species"] == parts[1]
 
 
 class TestGenBankIntegrationTests(BaseAPIIntegrationTests):

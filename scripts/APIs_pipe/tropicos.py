@@ -67,7 +67,7 @@ class TropicosAPI(SpeciesAPI):
         if (
             not isinstance(results, list)
             or len(results) == 0
-            or results["Error"] == "No names were found"
+            or results[0].get("Error") == "No names were found"
         ):
             return []
         else:
@@ -159,7 +159,7 @@ class TropicosAPI(SpeciesAPI):
         if (
             not isinstance(results, list)
             or len(results) == 0
-            or results["Error"] == "No names were found"
+            or results[0].get("Error") == "No names were found"
         ):
             return []
         else:
@@ -201,7 +201,7 @@ class TropicosAPI(SpeciesAPI):
             if (
                 not isinstance(result, list)
                 or len(result) == 0
-                or result["Error"] == "No names were found"
+                or result[0].get("Error") == "No names were found"
             ):
                 return []
             else:

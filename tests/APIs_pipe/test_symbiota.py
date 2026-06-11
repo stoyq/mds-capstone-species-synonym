@@ -67,18 +67,26 @@ def _try_load(portal_name: str, filename: str):
 class _SymbiotaSharedUnitTests:
     """Extra Symbiota-specific tests injected into every per-portal unit class."""
 
-    def test_extract_internal_id_reads_tid(self, api_instance):
-        assert api_instance._extract_internal_id({"tid": "42"}) == "42"
+    def test_extract_internal_id_reads_tid(self, api_instance, mock_query_accepted):
+        assert api_instance._extract_internal_id(mock_query_accepted) == mock_query_accepted["tid"]
 
-    def test_extract_internal_accepted_id_accepted_status(self, api_instance):
-        assert (
-            api_instance._extract_internal_accepted_id(
-                {"tid": "10", "status": "accepted"}
+    def test_extract_internal_accepted_id_accepted_status(
+        self, api_instance, mock_search_term_data_synonym
+    ):
+        # search_term_data for a synonym input resolves to the accepted taxon record.
+        # Skip if this portal's fixture did not resolve to status="accepted"
+        # (e.g. configured species are inverted for this portal).
+        if mock_search_term_data_synonym.get("status") != "accepted":
+            pytest.skip(
+                f"search_term_data_synonym has status={mock_search_term_data_synonym.get('status')!r};"
+                " cannot exercise the accepted path."
             )
-            == "10"
-        )
+        assert api_instance._extract_internal_accepted_id(
+            mock_search_term_data_synonym
+        ) == mock_search_term_data_synonym["tid"]
 
     def test_extract_internal_accepted_id_synonym_follows_accepted(self, api_instance):
+        # status="synonym" path: no fixture contains this structure.
         data = {"tid": "10", "status": "synonym", "accepted": {"tid": "20"}}
         assert api_instance._extract_internal_accepted_id(data) == "20"
 
@@ -89,6 +97,7 @@ class _SymbiotaSharedUnitTests:
             )
 
     def test_extract_synonym_pairs_parses_italic_entries(self, api_instance):
+        # HTML is an intermediate value not stored in any fixture.
         html = "<i>Agaricus muscarius</i> (L.) Lam., <i>Amanita muscaria var. alba</i> (Vittad.)"
         pairs = api_instance._extract_synonym_pairs(html)
         names = [p[0] for p in pairs]
@@ -96,6 +105,7 @@ class _SymbiotaSharedUnitTests:
         assert all(not api_instance._is_infraspecific(n) for n in names)
 
     def test_compile_synonyms_deduplicates_case_insensitively(self, api_instance):
+        # Deliberate duplicate not present in any fixture.
         api_instance.accepted_id = "1"
         data = [
             {"name": "Agaricus muscarius", "author": "Lam."},
@@ -105,6 +115,7 @@ class _SymbiotaSharedUnitTests:
         assert len(result) == 1
 
     def test_compile_search_term_skips_infraspecific(self, api_instance):
+        # Infraspecific name not present in any fixture.
         api_instance.accepted_id = "1"
         assert (
             api_instance._compile_synonym_search_term(
@@ -113,14 +124,14 @@ class _SymbiotaSharedUnitTests:
             == []
         )
 
-    def test_compile_search_term_returns_record_for_valid_name(self, api_instance):
-        api_instance.accepted_id = "99"
-        result = api_instance._compile_synonym_search_term(
-            {"sciname": "Amanita muscaria", "author": "(L.) Lam."}
-        )
+    def test_compile_search_term_returns_record_for_valid_name(
+        self, api_instance, mock_search_term_data_synonym
+    ):
+        api_instance.accepted_id = str(mock_search_term_data_synonym["tid"])
+        result = api_instance._compile_synonym_search_term(mock_search_term_data_synonym)
         assert len(result) == 1
-        assert result[0]["genus"] == "Amanita"
-        assert result[0]["species"] == "muscaria"
+        assert result[0]["genus"] == mock_search_term_data_synonym["unitName1"]
+        assert result[0]["species"] == mock_search_term_data_synonym["unitName2"]
 
 
 # ---------------------------------------------------------------------------

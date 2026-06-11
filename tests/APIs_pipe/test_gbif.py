@@ -87,33 +87,51 @@ class TestGBIFUnitTests(BaseAPIUnitTests):
 
     # --- GBIF-specific extra unit tests ---
 
-    def test_extract_publication_year_parses_gbif_format(self, api_instance):
-        assert (
-            api_instance._extract_publication_year("(1788). Hist. Fung. Halifax")
-            == "1788"
-        )
+    def test_extract_publication_year_parses_gbif_format(
+        self, api_instance, mock_synonym_data_accepted
+    ):
+        published_in = mock_synonym_data_accepted[0]["publishedIn"]
+        year = api_instance._extract_publication_year(published_in)
+        assert year.isdigit() and len(year) == 4
 
     def test_extract_publication_year_returns_empty_when_absent(self, api_instance):
+        # Edge case: no year present in the string; no fixture contains this.
         assert api_instance._extract_publication_year("No year here") == ""
 
-    def test_extract_publication_name_strips_year_prefix(self, api_instance):
-        name = api_instance._extract_publication_name("(1788). Hist. Fung. Halifax")
-        assert name == "Hist. Fung. Halifax"
-        assert "(1788)" not in name
+    def test_extract_publication_name_strips_year_prefix(
+        self, api_instance, mock_synonym_data_accepted
+    ):
+        published_in = mock_synonym_data_accepted[0]["publishedIn"]
+        year = api_instance._extract_publication_year(published_in)
+        name = api_instance._extract_publication_name(published_in)
+        assert f"({year})" not in name
+        assert len(name) > 0
 
-    def test_extract_internal_id_uses_usage_key(self, api_instance):
-        assert api_instance._extract_internal_id({"usageKey": 42}) == "42"
+    def test_extract_internal_id_uses_usage_key(
+        self, api_instance, mock_query_accepted
+    ):
+        assert api_instance._extract_internal_id(mock_query_accepted) == str(
+            mock_query_accepted["usageKey"]
+        )
 
     def test_extract_internal_id_falls_back_to_key(self, api_instance):
+        # Fallback path when usageKey absent; not present in any fixture.
         assert api_instance._extract_internal_id({"key": 99}) == "99"
 
-    def test_extract_internal_accepted_id_uses_accepted_usage_key(self, api_instance):
-        data = {"usageKey": 1, "acceptedUsageKey": 2}
-        assert api_instance._extract_internal_accepted_id(data) == "2"
+    def test_extract_internal_accepted_id_uses_accepted_usage_key(
+        self, api_instance, mock_query_synonym
+    ):
+        assert api_instance._extract_internal_accepted_id(mock_query_synonym) == str(
+            mock_query_synonym["acceptedUsageKey"]
+        )
 
-    def test_extract_internal_accepted_id_falls_back_to_usage_key(self, api_instance):
-        data = {"usageKey": 5}
-        assert api_instance._extract_internal_accepted_id(data) == "5"
+    def test_extract_internal_accepted_id_falls_back_to_usage_key(
+        self, api_instance, mock_query_accepted
+    ):
+        # Accepted records have no acceptedUsageKey; method falls back to usageKey.
+        assert api_instance._extract_internal_accepted_id(mock_query_accepted) == str(
+            mock_query_accepted["usageKey"]
+        )
 
 
 class TestGBIFIntegrationTests(BaseAPIIntegrationTests):

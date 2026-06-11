@@ -132,30 +132,21 @@ class TestIndexFungorumUnitTests(BaseAPIUnitTests):
         result = api_instance._compile_synonyms(elem)
         assert result == [], "Non-species rank should be filtered out"
 
-    def test_compile_synonyms_includes_species_rank(self, api_instance):
-        xml_str = (
-            "<root>"
-            "<IndexFungorum>"
-            f"<{_TAGS['name']}>Amanita muscaria</{_TAGS['name']}>"
-            f"<{_TAGS['rank']}>sp.</{_TAGS['rank']}>"
-            f"<{_TAGS['record_id']}>123</{_TAGS['record_id']}>"
-            "</IndexFungorum>"
-            "</root>"
-        )
-        elem = ET.fromstring(xml_str)
-        result = api_instance._compile_synonyms(elem)
-        assert len(result) == 1
-        assert result[0]["genus"] == "Amanita"
-        assert result[0]["species"] == "muscaria"
+    def test_compile_synonyms_includes_species_rank(
+        self, api_instance, mock_synonym_data_accepted
+    ):
+        result = api_instance._compile_synonyms(mock_synonym_data_accepted)
+        assert len(result) > 0
+        first_child = list(mock_synonym_data_accepted)[0]
+        expected_name = first_child.find(_TAGS["name"]).text.split()
+        assert result[0]["genus"] == expected_name[0]
+        assert result[0]["species"] == expected_name[1]
 
-    def test_extract_internal_accepted_id(self, api_instance):
-        xml_str = (
-            f"<IndexFungorum>"
-            f"<{_TAGS['current_key']}>999</{_TAGS['current_key']}>"
-            f"</IndexFungorum>"
-        )
-        elem = ET.fromstring(xml_str)
-        assert api_instance._extract_internal_accepted_id(elem) == "999"
+    def test_extract_internal_accepted_id(
+        self, api_instance, mock_query_accepted
+    ):
+        expected = mock_query_accepted.find(_TAGS["current_key"]).text
+        assert api_instance._extract_internal_accepted_id(mock_query_accepted) == expected
 
 
 class TestIndexFungorumIntegrationTests(BaseAPIIntegrationTests):
